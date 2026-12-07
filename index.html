@@ -47,7 +47,7 @@ h1{font-size:clamp(28px,4vw,42px);line-height:1.05;margin:0;font-weight:800}
 .btn:focus-visible,input:focus-visible,select:focus-visible,.tab:focus-visible,.opt:focus-within{outline:3px solid var(--brass);outline-offset:2px}
 .main{padding:20px max(5vw,16px) 80px}
 .bar2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px}
-.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tabs{display:flex;gap:4px;overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px}
 .tab{font:600 15px Inter;border:0;background:none;color:var(--mute);padding:0 16px;min-height:40px;border-radius:9px;cursor:pointer}
 .tab[aria-selected=true]{background:var(--green);color:#fff}
 .search{flex:1 1 220px;max-width:340px}
@@ -59,6 +59,10 @@ input,select{font:16px Inter;width:100%;min-height:44px;padding:8px 12px;border-
 .th{display:flex;gap:10px;align-items:flex-start}.th .ph{width:64px;height:64px;aspect-ratio:auto;border-radius:10px;font-size:11px;text-align:center}
 .cb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
 .cb h3{margin:0;font-size:18px;line-height:1.2}
+.exrow{display:grid;grid-template-columns:minmax(0,1fr) 7.5em 44px;gap:6px;margin-bottom:6px}.exrow .btn{padding:0}
+.minp{font-size:12px;color:var(--mute);background:light-dark(#f4f6f2,#111917);border-radius:8px;padding:6px 8px;line-height:1.4}.minp b{color:var(--ink);font-weight:600;white-space:nowrap}
+.verdict{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--brass);border-radius:12px;padding:12px 14px;margin:14px 0;font-size:15px}
+.mhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin:22px 0 8px}.mhead h3{margin:0;font-size:18px}
 .chips{display:flex;flex-wrap:wrap;gap:4px}.chip{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}.chip.ok{color:var(--green2);border-color:light-dark(#b9d6c9,#2f5a4b)}.chip.al{color:var(--loss);border-color:currentColor}
 .checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}.checks .opt{font-weight:500;padding-left:38px}.checks .opt::before{content:"";position:absolute;left:12px;top:50%;width:18px;height:18px;margin-top:-9px;border:2px solid var(--line);border-radius:5px}.checks .opt:has(input:checked)::before{background:var(--green2);border-color:var(--green2);box-shadow:inset 0 0 0 3px var(--panel)}
 .tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:light-dark(#e6efe9,#1f3a31);color:var(--green2)}
@@ -101,7 +105,7 @@ dialog::backdrop{background:#0008}
 @media(max-width:760px){.bars{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.kpis{grid-template-columns:minmax(0,1fr)}.kpi{padding:14px 16px}.bar2{flex-direction:column;align-items:stretch}.search{max-width:none;flex:none}
 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cb{padding:10px 10px 12px;gap:4px}.cb h3{font-size:15px}.cb .row{font-size:13px}
-.chips .chip{font-size:11px;padding:1px 6px}.acts{flex-wrap:wrap;gap:6px;padding-top:6px}.acts .btn{min-height:38px;font-size:14px}.acts .btn.dark{flex:1 1 100%}.tabs{justify-content:stretch}.tab{flex:1;padding:0 6px}
+.chips .chip{font-size:11px;padding:1px 6px}.acts{flex-wrap:wrap;gap:6px;padding-top:6px}.acts .btn{min-height:38px;font-size:14px}.acts .btn.dark{flex:1 1 100%}.tabs{justify-content:stretch}.tab{font-size:14px;flex:1;padding:0 6px}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.5em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.track i{transition:width .5s ease}}
 </style>
@@ -113,14 +117,14 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 window.addEventListener('error',function(e){var f=e.filename||'',m=String(e.message||'');
 if(/ethereum|extension|metamask|solana|tronweb/i.test(m+f))return;if(f&&f.indexOf(location.origin)!==0&&f.indexOf('cdn.jsdelivr.net')<0)return;window.__diag('Erro: '+(e.message||(e.target&&e.target.src?'não carregou '+e.target.src:'desconhecido')))},true);
 window.addEventListener('unhandledrejection',function(e){if(/ethereum|extension/i.test(String(e.reason&&e.reason.stack||e.reason)))return;window.__diag('Erro: '+(e.reason&&e.reason.message||e.reason))});</script>
-<script src="config.js?v=9"></script>
+<script src="config.js?v=10"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <div id="login"><form id="fL" onsubmit="return false">
   <h2>Meus relógios</h2><p class="note" id="lMsg">Entre com o e-mail e a senha que você criou no Supabase.</p>
   <label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="username" required>
   <label for="lSenha">Senha</label><input id="lSenha" type="password" autocomplete="current-password" required>
   <button class="btn dark" id="lBtn">Entrar</button>
-  <p class="note" style="font-size:12px;margin-top:12px" id="lVer">Versão 9 · carregando…</p>
+  <p class="note" style="font-size:12px;margin-top:12px" id="lVer">Versão 10 · carregando…</p>
 </form></div>
 <header class="top"><div class="wrap">
   <div class="hd"><div><h1>Meus relógios</h1><p id="sub">Carregando seus dados…</p></div>
@@ -142,6 +146,8 @@ window.addEventListener('unhandledrejection',function(e){if(/ethereum|extension/
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" data-t="estoque" aria-selected="true">Estoque</button>
       <button class="tab" role="tab" data-t="vendidos" aria-selected="false">Vendidos</button>
+      <button class="tab" role="tab" data-t="despesas" aria-selected="false">Despesas</button>
+      <button class="tab" role="tab" data-t="calc" aria-selected="false">Calcular</button>
       <button class="tab" role="tab" data-t="taxas" aria-selected="false">Taxas</button>
     </div>
     <input class="search" id="q" type="search" placeholder="Buscar modelo…" aria-label="Buscar modelo">
@@ -166,6 +172,9 @@ window.addEventListener('unhandledrejection',function(e){if(/ethereum|extension/
       <div><label for="wCusto">Valor que paguei (R$)</label><input id="wCusto" inputmode="decimal" required placeholder="0,00"></div>
       <div><label for="wData">Data da compra</label><input id="wData" type="date"></div>
     </div>
+    <label>Gastos extras com este relógio</label>
+    <div id="wExtras"></div>
+    <button type="button" class="btn ghost" id="wAddEx" style="min-height:40px">+ Adicionar gasto (revisão, polimento, pulseira…)</button>
     <label>O que acompanha / estado</label>
     <div class="checks" id="wChecks"></div>
     <label for="wObs">Observação (opcional)</label><input id="wObs" placeholder="Ex.: comprado do 1º dono, vidro trocado em 2024">
@@ -221,12 +230,21 @@ const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth(
 const dataBR=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||''));return m?`${m[3]}/${m[2]}/${m[1]}`:''};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 
-const DEF={mlClassico:12.5,mlPremium:17.5,mlLimite:79,mlFixo1:6.25,mlFixo2:6.5,mlFixo3:6.75,olx:0,olxFrete:29.9,olxParc:5,clockhub:15,clockhubFixo:0,outro:0};
+const DEF={mlClassico:12.5,mlPremium:17.5,mlLimite:79,mlFixo1:6.25,mlFixo2:6.5,mlFixo3:6.75,olx:0,olxFrete:29.9,olxParc:5,clockhub:15,clockhubFixo:0,outro:0,margem:25};
 let cfg={...DEF},items=[],sb=null,user=null,tab='estoque',editId=null,saleId=null,fotoFile=null,undo=null;
 const CANAIS=[{k:'ml',n:'Mercado Livre'},{k:'olx',n:'OLX'},{k:'clockhub',n:'Clock Hub'},{k:'outro',n:'Venda direta'}];
 const ITENS=[['caixa','Caixa original',1],['manual','Manual',1],['certificado','Certificado / garantia',1],['nf','Nota fiscal',1],['pulseira','Pulseira original',1],['elos','Elos extras',1],['revisado','Revisado',1],['funcionando','Funcionando 100%',1],['polido','Já foi polido',0],['trocada','Tem peça trocada',0],['marcas','Arranhões / marcas',0],['paralelo','Peça paralela / réplica',0]];
 $('#wChecks').innerHTML=ITENS.map(([k,n])=>`<label class="opt"><input type="checkbox" name="itm" value="${k}">${n}</label>`).join('');
 const chips=i=>{const a=Array.isArray(i.itens)?i.itens:[];const l=ITENS.filter(x=>a.includes(x[0]));return l.length?`<div class="chips">${l.map(x=>`<span class="chip ${x[2]?'ok':'al'}">${x[2]?'✓':'!'} ${x[1]}</span>`).join('')}</div>`:''};
+const EXT=['Revisão','Polimento','Pulseira','Frete de compra','Peças','Outros'];
+const DCAT=['Anúncios','Embalagens','Frete','Assinaturas e taxas','Ferramentas','Outros'];
+const extrasTot=i=>(Array.isArray(i.extras)?i.extras:[]).reduce((a,x)=>a+(+x.valor||0),0);
+const custoTot=i=>(+i.custo||0)+extrasTot(i);
+const lucroDe=i=>i.venda?Math.round(((+i.venda.liquido||0)-custoTot(i))*100)/100:0;
+const despesas=()=>Array.isArray(cfg.despesas)?cfg.despesas:[];
+const OPC=[{n:'ML Clássico',c:'ml',t:'classico'},{n:'ML Premium',c:'ml',t:'premium'},{n:'OLX padrão',c:'olx',t:'padrao'},{n:'OLX Frete Grátis',c:'olx',t:'frete'},{n:'OLX Frete + Parcelado',c:'olx',t:'parc'},{n:'Clock Hub',c:'clockhub',t:null},{n:'Venda direta',c:'outro',t:null}];
+const liqDe=(o,P,fr)=>P-taxaAuto(o.c,o.t,P).valor-(fr||0);
+function minPreco(o,custo,fr,m){const alvo=custo*(1+(m||0)/100);if(!(custo>0))return 0;let hi=Math.max(100,alvo*2);for(let k=0;k<30&&liqDe(o,hi,fr)<alvo;k++)hi*=2;let lo=0;for(let k=0;k<60;k++){const mid=(lo+hi)/2;liqDe(o,mid,fr)>=alvo?hi=mid:lo=mid}return Math.ceil(hi)}
 const canalNome=k=>(CANAIS.find(c=>c.k===k)||{n:esc(k)}).n;
 
 function taxaAuto(canal,tipo,p){
@@ -243,37 +261,45 @@ function taxaAuto(canal,tipo,p){
 /* ---------- render ---------- */
 function render(){
   const vend=items.filter(i=>i.venda),est=items.filter(i=>!i.venda);
-  const inv=items.reduce((a,i)=>a+(+i.custo||0),0),fat=vend.reduce((a,i)=>a+(+i.venda.preco||0),0);
-  const luc=vend.reduce((a,i)=>a+(+i.venda.lucro||0),0),tax=vend.reduce((a,i)=>a+(+i.venda.taxa||0),0);
-  const custoEst=est.reduce((a,i)=>a+(+i.custo||0),0),custoV=vend.reduce((a,i)=>a+(+i.custo||0),0);
+  const inv=items.reduce((a,i)=>a+custoTot(i),0),fat=vend.reduce((a,i)=>a+(+i.venda.preco||0),0);
+  const lucV=vend.reduce((a,i)=>a+lucroDe(i),0),tax=vend.reduce((a,i)=>a+(+i.venda.taxa||0),0);
+  const custoEst=est.reduce((a,i)=>a+custoTot(i),0),custoV=vend.reduce((a,i)=>a+custoTot(i),0);
+  const desp=despesas().reduce((a,d)=>a+(+d.valor||0),0),luc=lucV-desp;
   $('#kInv').textContent=brl(inv);$('#kInvS').textContent=`${items.length} relógios · ${brl(custoEst)} parado em estoque`;
   $('#kFat').textContent=brl(fat);$('#kFatS').textContent=`${vend.length} vendas · ${brl(tax)} em taxas`;
   $('#kLuc').textContent=brl(luc);$('#kLucBox').classList.toggle('neg',luc<0);
-  $('#kLucS').textContent=vend.length?`Margem ${pct(custoV?luc/custoV*100:0)} sobre o custo dos vendidos`:'Aparece quando você registrar a 1ª venda';
+  $('#kLucS').textContent=desp?`Vendas ${brl(lucV)} − despesas ${brl(desp)}`:vend.length?`Margem ${pct(custoV?lucV/custoV*100:0)} sobre o custo dos vendidos`:'Aparece quando você registrar a 1ª venda';
+  $('#kLucBox').querySelector('b').textContent=desp?'Lucro líquido':'Lucro';
   $('#sub').textContent=user?'Dados salvos na nuvem · '+user.email:'';
   const last=[...vend].sort((a,b)=>String(b.venda.data).localeCompare(String(a.venda.data))).slice(0,10);
-  const mx=Math.max(1,...last.map(i=>Math.abs(i.venda.lucro)));
-  $('#bars').innerHTML=last.length?last.map(i=>`<div class="bar"><span>${esc(i.modelo)}</span><div class="track"><i class="${i.venda.lucro<0?'n':''}" style="width:${Math.abs(i.venda.lucro)/mx*100}%"></i></div><span class="num">${brl(i.venda.lucro)}</span></div>`).join(''):'<p class="empty-dark">Nenhuma venda ainda.</p>';
-  const porC=CANAIS.map(c=>{const v=vend.filter(i=>i.venda.canal===c.k);return{...c,q:v.length,l:v.reduce((a,i)=>a+i.venda.lucro,0),t:v.reduce((a,i)=>a+i.venda.taxa,0)}}).filter(c=>c.q);
+  const mx=Math.max(1,...last.map(i=>Math.abs(lucroDe(i))));
+  $('#bars').innerHTML=last.length?last.map(i=>`<div class="bar"><span>${esc(i.modelo)}</span><div class="track"><i class="${lucroDe(i)<0?'n':''}" style="width:${Math.abs(lucroDe(i))/mx*100}%"></i></div><span class="num">${brl(lucroDe(i))}</span></div>`).join(''):'<p class="empty-dark">Nenhuma venda ainda.</p>';
+  const porC=CANAIS.map(c=>{const v=vend.filter(i=>i.venda.canal===c.k);return{...c,q:v.length,l:v.reduce((a,i)=>a+lucroDe(i),0),t:v.reduce((a,i)=>a+i.venda.taxa,0)}}).filter(c=>c.q);
   const mc=Math.max(1,...porC.map(c=>Math.abs(c.l)));
   $('#canais').innerHTML=porC.length?porC.map(c=>`<div class="bar"><span>${c.n} (${c.q})</span><div class="track"><i class="${c.l<0?'n':''}" style="width:${Math.abs(c.l)/mc*100}%"></i></div><span class="num">${brl(c.l)}</span></div>`).join(''):'<p class="empty-dark">Sem vendas por canal ainda.</p>';
   const ub=cfg.ultimoBackup,dias=ub?Math.floor((new Date(hoje())-new Date(ub))/864e5):null;
   const bk=$('#bkWarn');if(bk){bk.hidden=!(user&&items.length&&(dias===null||dias>30));bk.querySelector('span').textContent=dias===null?'Você ainda não baixou nenhum backup dos seus dados.':'Seu último backup foi há '+dias+' dias.'}
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
-  $('#q').hidden=tab==='taxas';
+  $('#q').hidden=!['estoque','vendidos'].includes(tab);
   const q=$('#q').value.trim().toLowerCase(),f=i=>!q||String(i.modelo).toLowerCase().includes(q);
   if(tab==='estoque')rEstoque(est.filter(f).sort((a,b)=>String(b.criado).localeCompare(String(a.criado))));
   else if(tab==='vendidos')rVend(vend.filter(f).sort((a,b)=>String(b.venda.data).localeCompare(String(a.venda.data))));
+  else if(tab==='despesas')rDesp();
+  else if(tab==='calc')rCalc();
   else rTaxas();
 }
 let urls={};
 const fpath=i=>i.fotoPath||(i.fotoUrl&&String(i.fotoUrl).split('/object/public/fotos/')[1])||'';
 const furl=i=>{const u=urls[fpath(i)];return u&&String(u).startsWith('https://')?u:''};
 const foto=i=>furl(i)?`<img src="${esc(furl(i))}" alt="${esc(i.modelo)}" loading="lazy">`:i.fotoData&&String(i.fotoData).startsWith('data:image/')?`<img src="${esc(i.fotoData)}" alt="${esc(i.modelo)}">`:'Sem foto';
+function minLinha(i){const m=+cfg.margem||0,c=custoTot(i);if(!(c>0))return'';const g=(k)=>brl(minPreco(OPC[k],c,0,m)).replace(',00','');
+  return`<div class="minp">Venda mínima p/ ${pct(m)} de margem:<br>ML <b>${g(0)}</b> · OLX <b>${g(2)}</b> · Clock Hub <b>${g(5)}</b></div>`}
 function rEstoque(l){
   $('#view').innerHTML=l.length?`<div class="grid">${l.map(i=>`<article class="card"><div class="ph">${foto(i)}</div><div class="cb">
   <div><span class="tag">${esc(i.cond)}</span></div><h3>${esc(i.modelo)}</h3>
   <div class="row"><span>Paguei</span><span class="num">${brl(i.custo)}</span></div>
+  ${extrasTot(i)?`<div class="row"><span>Gastos extras</span><span class="num">${brl(extrasTot(i))}</span></div><div class="row"><span>Custo total</span><span class="num">${brl(custoTot(i))}</span></div>`:''}
+  ${minLinha(i)}
   ${i.dataCompra?`<div class="row"><span>Comprado em</span><span>${dataBR(i.dataCompra)}</span></div>`:''}
   ${chips(i)}
   ${i.obs?`<div class="row"><span>${esc(i.obs)}</span></div>`:''}
@@ -281,12 +307,52 @@ function rEstoque(l){
   :`<div class="emptybox">${items.length?'Nenhum relógio em estoque com esse filtro.':'Cadastre seu primeiro relógio no botão “+ Cadastrar relógio”.'}</div>`;
 }
 function rVend(l){
-  $('#view').innerHTML=l.length?`<div class="scroll"><table class="stack"><thead><tr><th>Relógio</th><th>Data</th><th>Canal</th><th class="r">Vendi por</th><th class="r">Taxa</th><th class="r">Frete/outros</th><th class="r">Líquido</th><th class="r">Paguei</th><th class="r">Lucro</th><th></th></tr></thead><tbody>
+  $('#view').innerHTML=l.length?`<div class="scroll"><table class="stack"><thead><tr><th>Relógio</th><th>Data</th><th>Canal</th><th class="r">Vendi por</th><th class="r">Taxa</th><th class="r">Frete/outros</th><th class="r">Líquido</th><th class="r">Custo total</th><th class="r">Lucro</th><th></th></tr></thead><tbody>
   ${l.map(i=>{const v=i.venda;return`<tr><td><div class="th"><div class="ph">${foto(i)}</div><div><b>${esc(i.modelo)}</b><br><span class="note">${esc(i.cond)}</span>${chips(i)}</div></div></td><td>${dataBR(v.data)}</td><td>${canalNome(v.canal)}${v.canal==='ml'?(v.tipo==='premium'?' Premium':' Clássico'):v.canal==='olx'?({frete:' Frete Grátis',parc:' Frete Grátis + Parcelado'}[v.tipo]||' Padrão'):''}</td>
-  <td class="r">${brl(v.preco)}</td><td class="r">${brl(v.taxa)}<br><span class="note">${pct(v.taxaPct)}${v.taxaFixa?' + '+brl(v.taxaFixa):''}${v.taxaManual?' (manual)':''}</span></td><td class="r">${brl(v.frete)}</td><td class="r">${brl(v.liquido)}</td><td class="r">${brl(i.custo)}</td>
-  <td class="r"><b class="${v.lucro<0?'neg':'pos'}">${brl(v.lucro)}</b></td><td><button class="btn ghost" data-unsell="${esc(i.id)}">Desfazer venda</button></td></tr>`}).join('')}</tbody></table></div>`
+  <td class="r">${brl(v.preco)}</td><td class="r">${brl(v.taxa)}<br><span class="note">${pct(v.taxaPct)}${v.taxaFixa?' + '+brl(v.taxaFixa):''}${v.taxaManual?' (manual)':''}</span></td><td class="r">${brl(v.frete)}</td><td class="r">${brl(v.liquido)}</td><td class="r">${brl(custoTot(i))}${extrasTot(i)?`<br><span class="note">${brl(i.custo)} + ${brl(extrasTot(i))} extras</span>`:''}</td>
+  <td class="r"><b class="${lucroDe(i)<0?'neg':'pos'}">${brl(lucroDe(i))}</b></td><td><button class="btn ghost" data-unsell="${esc(i.id)}">Desfazer venda</button></td></tr>`}).join('')}</tbody></table></div>`
   :`<div class="emptybox">Nenhuma venda registrada ainda. No estoque, clique em “Vendi” no relógio vendido.</div>`;
 }
+async function saveCfg(){chk(await sb.from('config').upsert({user_id:user.id,data:cfg,updated_at:new Date().toISOString()}))}
+function rDesp(){
+  const l=[...despesas()].sort((a,b)=>String(b.data).localeCompare(String(a.data)));
+  const meses=[...new Set(l.map(d=>String(d.data).slice(0,7)))];
+  const nomeMes=k=>{const[y,m]=k.split('-');return new Date(+y,+m-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})};
+  const lucMes=k=>items.filter(i=>i.venda&&String(i.venda.data).startsWith(k)).reduce((a,i)=>a+lucroDe(i),0);
+  $('#view').innerHTML=`<form id="fD" class="fee"><h3>Lançar despesa geral</h3><p class="note">Gastos do negócio que não são de um relógio só: anúncios pagos, embalagens, assinaturas. Elas saem do lucro no painel.</p>
+  <div class="in2"><div><label for="dData">Data</label><input id="dData" type="date" value="${hoje()}"></div><div><label for="dVal">Valor (R$)</label><input id="dVal" inputmode="decimal" placeholder="0,00" required></div></div>
+  <div class="in2"><div><label for="dCat">Tipo</label><select id="dCat">${DCAT.map(x=>`<option>${x}</option>`).join('')}</select></div><div><label for="dDesc">Descrição (opcional)</label><input id="dDesc" placeholder="Ex.: destaque OLX"></div></div>
+  <button class="btn dark" style="margin-top:14px">Adicionar despesa</button></form>
+  ${meses.length?meses.map(k=>{const ds=l.filter(d=>String(d.data).startsWith(k)),tot=ds.reduce((a,d)=>a+(+d.valor||0),0),lm=lucMes(k);
+    return`<div class="mhead"><h3>${esc(nomeMes(k))}</h3><span class="note">Lucro das vendas ${brl(lm)} − despesas ${brl(tot)} = <b class="${lm-tot<0?'neg':'pos'}">${brl(lm-tot)}</b></span></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th class="r">Valor</th><th></th></tr></thead><tbody>${ds.map(d=>`<tr><td>${dataBR(d.data)}</td><td>${esc(d.cat)}</td><td>${esc(d.desc)}</td><td class="r">${brl(d.valor)}</td><td><button class="btn ghost" data-ddel="${esc(d.id)}" aria-label="Excluir despesa">✕</button></td></tr>`).join('')}</tbody></table></div>`}).join('')
+  :'<div class="emptybox" style="margin-top:16px">Nenhuma despesa lançada ainda.</div>'}`;
+}
+let cst={preco:'',extra:'',frete:'',venda:'',marg:''};
+function rCalc(){
+  const v=k=>esc(cst[k]);
+  $('#view').innerHTML=`<form id="fCalc" class="fee" onsubmit="return false"><h3>Vale a pena comprar?</h3><p class="note">Digite quanto estão pedindo no relógio. O site mostra o preço mínimo de venda em cada canal para bater sua margem e, se você souber por quanto ele vende, o lucro em cada canal.</p>
+  <div class="in2"><div><label for="cPreco">Preço pedido (R$)</label><input id="cPreco" data-k="preco" inputmode="decimal" placeholder="0,00" value="${v('preco')}"></div><div><label for="cExtra">Gastos previstos (R$)</label><input id="cExtra" data-k="extra" inputmode="decimal" placeholder="revisão, pulseira…" value="${v('extra')}"></div></div>
+  <div class="in2"><div><label for="cVenda">Vendo por quanto? (R$, opcional)</label><input id="cVenda" data-k="venda" inputmode="decimal" placeholder="preço de mercado" value="${v('venda')}"></div><div><label for="cFrete">Frete que eu pago na venda (R$)</label><input id="cFrete" data-k="frete" inputmode="decimal" placeholder="0,00" value="${v('frete')}"></div></div>
+  <label for="cMarg">Margem desejada (%)</label><input id="cMarg" data-k="marg" inputmode="decimal" placeholder="${fmtIn(+cfg.margem||0)}" value="${v('marg')}" style="max-width:12em">
+  </form><div id="cOut"></div>`;
+  calcC();
+}
+function calcC(){
+  const P=num(cst.preco)||0,ex=num(cst.extra)||0,fr=num(cst.frete)||0,V=num(cst.venda),m=Number.isFinite(num(cst.marg))?num(cst.marg):(+cfg.margem||0),custo=P+ex;
+  const o=$('#cOut');if(!o)return;
+  if(!(custo>0)){o.innerHTML='<div class="emptybox" style="margin-top:14px">Preencha o preço pedido para ver a conta.</div>';return}
+  const rows=OPC.map(x=>{const mp=minPreco(x,custo,fr,m);if(!(V>0))return{x,mp};const tx=taxaAuto(x.c,x.t,V).valor,liq=V-tx-fr,lu=liq-custo;return{x,mp,tx,liq,lu,mg:lu/custo*100}});
+  let vd=`Custo total: <b>${brl(custo)}</b>. Para ter ${pct(m)} de margem, venda por no mínimo <b>${brl(rows[0].mp)}</b> no ML Clássico ou <b>${brl(rows[2].mp)}</b> na OLX padrão.`;
+  if(V>0){const best=[...rows].sort((a,b)=>b.lu-a.lu)[0],ok=rows.filter(r=>r.mg>=m);
+    vd=ok.length?`<b class="pos">Compra boa.</b> Vendendo por ${brl(V)}, o melhor canal é ${best.x.n}, com lucro de <b>${brl(best.lu)}</b> (${pct(best.mg)}). ${ok.length} de ${rows.length} canais batem sua margem de ${pct(m)}.`
+      :best.lu>0?`<b>Margem apertada.</b> Vendendo por ${brl(V)}, o melhor canal é ${best.x.n}, com lucro de ${brl(best.lu)} (${pct(best.mg)}), abaixo dos ${pct(m)} que você quer. Para bater a meta, pague até <b>${brl(Math.max(0,Math.floor((V-taxaAuto(best.x.c,best.x.t,V).valor-fr)/(1+m/100)-ex)))}</b>.`
+      :`<b class="neg">Compra ruim.</b> Vendendo por ${brl(V)}, você teria prejuízo em todos os canais. Para ter ${pct(m)} de margem, pague até <b>${brl(Math.max(0,Math.floor((V-taxaAuto(best.x.c,best.x.t,V).valor-fr)/(1+m/100)-ex)))}</b>.`}
+  o.innerHTML=`<div class="verdict">${vd}</div><div class="scroll"><table class="stack"><thead><tr><th>Canal</th><th class="r">Venda mínima p/ ${pct(m)}</th>${V>0?'<th class="r">Taxa</th><th class="r">Você recebe</th><th class="r">Lucro</th><th class="r">Margem</th>':''}</tr></thead><tbody>
+  ${rows.map(r=>`<tr><td>${r.x.n}</td><td class="r">${brl(r.mp)}</td>${V>0?`<td class="r">${brl(r.tx)}</td><td class="r">${brl(r.liq)}</td><td class="r"><b class="${r.lu<0?'neg':'pos'}">${brl(r.lu)}</b></td><td class="r">${pct(r.mg)}</td>`:''}</tr>`).join('')}</tbody></table></div>
+  <p class="note">Margem = lucro ÷ custo total (preço pago + gastos). As taxas vêm da aba Taxas.</p>`;
+}
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k&&e.target.closest('#fCalc')){cst[k]=e.target.value;calcC()}});
 function rTaxas(){
   const F=(k,l,s)=>`<label for="c_${k}">${l}</label><input id="c_${k}" data-c="${k}" inputmode="decimal" value="${fmtIn(cfg[k])}">${s?`<p class="note">${s}</p>`:''}`;
   $('#view').innerHTML=`<div class="warn">Confira as taxas antes de confiar 100% no lucro. As plataformas mudam valores sem aviso. Vendas já registradas guardam a taxa da época e não mudam quando você altera aqui.</div>
@@ -297,6 +363,7 @@ function rTaxas(){
   <div class="in2"><div>${F('mlFixo1','Fixo R$ 12,50 a 29')}</div><div>${F('mlFixo2','Fixo R$ 29 a 50')}</div></div>${F('mlFixo3','Fixo R$ 50 a 79')}<p class="note">Abaixo de R$ 12,50 o ML cobra metade do preço.</p></div>
   <div class="fee"><h3>OLX</h3>${F('olx','Venda padrão (%)','Garantia OLX / pagamento online: grátis para o vendedor.')}${F('olxFrete','Com Frete Grátis (R$ descontados)')}${F('olxParc','Frete Grátis + Parcelamento sem juros: % extra sobre o produto','Nessa modalidade a OLX desconta o valor do frete acima mais esse percentual.')}</div>
   <div class="fee"><h3>Clock Hub</h3>${F('clockhub','Comissão (%)')}${F('clockhubFixo','Taxa fixa por venda (R$)')}</div>
+  <div class="fee"><h3>Margem desejada</h3>${F('margem','Margem mínima sobre o custo (%)','Usada no preço mínimo de venda de cada relógio e na calculadora. Ex.: 25% sobre um custo de R$ 1.000 = lucro de R$ 250.')}</div>
   <div class="fee"><h3>Venda direta</h3>${F('outro','Taxa (%)','Para vendas por WhatsApp, Instagram ou em mãos. Coloque a taxa da maquininha, se houver.')}</div>
   </div><div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn dark">Salvar taxas</button><button type="button" class="btn ghost" id="cRes">Voltar ao padrão</button></div></form>
   <div class="fee" style="margin-top:24px"><h3>Backup</h3><p class="note">Baixe uma cópia de todos os seus relógios e vendas, ou importe um backup. Importar não apaga nada: relógios com o mesmo código são atualizados.</p>
@@ -319,11 +386,15 @@ async function shrink(file,max){
 const toData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
 
 /* ---------- watch form ---------- */
+function addEx(t,v){const r=document.createElement('div');r.className='exrow';
+  r.innerHTML=`<select aria-label="Tipo de gasto">${EXT.map(x=>`<option>${x}</option>`).join('')}</select><input inputmode="decimal" placeholder="0,00" aria-label="Valor do gasto"><button type="button" class="btn ghost exDel" aria-label="Remover gasto">✕</button>`;
+  r.querySelector('select').value=EXT.includes(t)?t:'Outros';r.querySelector('input').value=v||'';$('#wExtras').appendChild(r);if(!v)r.querySelector('input').focus()}
 function openW(id){
   editId=id;fotoFile=null;const it=items.find(i=>i.id===id);
   $('#dWt').textContent=it?'Editar relógio':'Cadastrar relógio';
   $('#wMod').value=it?.modelo||'';$('#wCusto').value=it?fmtIn(+it.custo):'';$('#wData').value=it?.dataCompra||hoje();$('#wObs').value=it?.obs||'';$('#wFoto').value='';
   document.querySelectorAll('[name=cond]').forEach(r=>r.checked=r.value===(it?.cond||'Novo'));
+  $('#wExtras').innerHTML='';(Array.isArray(it?.extras)?it.extras:[]).forEach(x=>addEx(x.tipo,fmtIn(+x.valor)));
   const has=Array.isArray(it?.itens)?it.itens:[];document.querySelectorAll('[name=itm]').forEach(c=>c.checked=has.includes(c.value));
   const p=$('#wPrev');if(it&&furl(it)){p.src=furl(it);p.hidden=false}else if(it?.fotoData){p.src=it.fotoData;p.hidden=false}else p.hidden=true;
   $('#dW').showModal();
@@ -333,7 +404,7 @@ $('#fW').addEventListener('submit',async e=>{
   e.preventDefault();const custo=num($('#wCusto').value),modelo=$('#wMod').value.trim();
   if(!modelo||!(custo>=0)){toast('Preencha modelo e valor pago.');return}
   const old=items.find(i=>i.id===editId);
-  const it={...(old||{id:uid(),criado:new Date().toISOString()}),modelo,custo,cond:document.querySelector('[name=cond]:checked').value,dataCompra:$('#wData').value,itens:[...document.querySelectorAll('[name=itm]:checked')].map(c=>c.value),obs:$('#wObs').value.trim()};
+  const it={...(old||{id:uid(),criado:new Date().toISOString()}),modelo,custo,cond:document.querySelector('[name=cond]:checked').value,dataCompra:$('#wData').value,itens:[...document.querySelectorAll('[name=itm]:checked')].map(c=>c.value),extras:[...document.querySelectorAll('#wExtras .exrow')].map(r=>({tipo:r.querySelector('select').value,valor:num(r.querySelector('input').value)})).filter(x=>x.valor>0),obs:$('#wObs').value.trim()};
   $('#wSave').disabled=true;$('#wSave').textContent='Salvando…';
   try{
     if(fotoFile){
@@ -350,7 +421,7 @@ $('#fW').addEventListener('submit',async e=>{
 $('#sCanais').innerHTML=CANAIS.map((c,i)=>`<label class="opt"><input type="radio" name="canal" value="${c.k}" ${i?'':'checked'}>${c.n}<small id="pc_${c.k}"></small></label>`).join('');
 function openS(id){
   saleId=id;const it=items.find(i=>i.id===id);
-  $('#sInfo').textContent=`${it.modelo} · ${it.cond} · você pagou ${brl(it.custo)}`;
+  $('#sInfo').textContent=`${it.modelo} · ${it.cond} · custo total ${brl(custoTot(it))}`+(extrasTot(it)?` (pagou ${brl(it.custo)} + ${brl(extrasTot(it))} de extras)`:'');
   $('#sPreco').value='';$('#sFrete').value='';$('#sTaxa').value='';$('#sData').value=hoje();
   $('#pctC').textContent=pct(cfg.mlClassico);$('#pctP').textContent=pct(cfg.mlPremium);
   $('#pc_ml').textContent=`${pct(cfg.mlClassico)} a ${pct(cfg.mlPremium)}`;$('#pc_olx').textContent='grátis a '+brl(cfg.olxFrete)+' + '+pct(cfg.olxParc);$('#olxP').textContent=cfg.olx?pct(cfg.olx):'Grátis';$('#olxF').textContent=brl(cfg.olxFrete);$('#olxPc').textContent=brl(cfg.olxFrete)+' + '+pct(cfg.olxParc);document.querySelector('[name=olx][value=padrao]').checked=true;$('#pc_clockhub').textContent=pct(cfg.clockhub);$('#pc_outro').textContent=pct(cfg.outro);
@@ -360,7 +431,7 @@ function saleVals(){
   const it=items.find(i=>i.id===saleId),preco=num($('#sPreco').value)||0,canal=document.querySelector('[name=canal]:checked').value;const tipo=canal==='ml'?document.querySelector('[name=ml]:checked').value:canal==='olx'?document.querySelector('[name=olx]:checked').value:null;
   const a=taxaAuto(canal,tipo,preco),man=num($('#sTaxa').value),manual=Number.isFinite(man);
   const taxa=manual?man:a.valor,frete=num($('#sFrete').value)||0,liquido=Math.round((preco-taxa-frete)*100)/100;
-  return{it,preco,canal,tipo,taxa,taxaPct:a.pct,taxaFixa:manual?0:a.fixo,taxaManual:manual,frete,liquido,lucro:Math.round((liquido-(+it.custo||0))*100)/100};
+  return{it,preco,canal,tipo,taxa,taxaPct:a.pct,taxaFixa:manual?0:a.fixo,taxaManual:manual,frete,liquido,lucro:Math.round((liquido-custoTot(it))*100)/100};
 }
 function calcS(){
   const cn=document.querySelector('[name=canal]:checked').value;$('#sMlBox').hidden=cn!=='ml';$('#sOlxBox').hidden=cn!=='olx';
@@ -369,7 +440,7 @@ function calcS(){
   <div class="row"><span>Taxa ${canalNome(v.canal)} ${v.taxaManual?'(manual)':`(${pct(v.taxaPct)}${v.taxaFixa?' + '+brl(v.taxaFixa)+' fixo':''})`}</span><span class="num">− ${brl(v.taxa)}</span></div>
   <div class="row"><span>Frete / outros</span><span class="num">− ${brl(v.frete)}</span></div>
   <div class="row tot"><span>Você recebe</span><span class="num">${brl(v.liquido)}</span></div>
-  <div class="row"><span>Valor que paguei</span><span class="num">− ${brl(v.it.custo)}</span></div>
+  <div class="row"><span>Custo total (pago + extras)</span><span class="num">− ${brl(custoTot(v.it))}</span></div>
   <div class="row tot"><span>Lucro</span><span class="num profit ${v.lucro<0?'neg':'pos'}">${brl(v.lucro)}</span></div>`;
 }
 $('#fS').addEventListener('input',calcS);$('#fS').addEventListener('change',calcS);
@@ -391,7 +462,10 @@ document.addEventListener('click',e=>{
   else if(b.dataset.edit)openW(b.dataset.edit);
   else if(b.dataset.del){const it=items.find(i=>i.id===b.dataset.del);confirmBox('Excluir relógio?',`“${it.modelo}” será removido do estoque.`,'Excluir',async()=>{await delItem(it.id);toast('Relógio excluído.',async()=>saveItem(it))})}
   else if(b.dataset.unsell){const it=items.find(i=>i.id===b.dataset.unsell);confirmBox('Desfazer venda?',`“${it.modelo}” volta para o estoque e a venda some dos números.`,'Desfazer venda',async()=>{const c={...it};delete c.venda;await saveItem(c);toast('Venda desfeita.',async()=>saveItem(it))})}
-  else if(b.id==='cRes'){cfg={...DEF};rTaxas()}
+  else if(b.id==='cRes'){cfg={...cfg,...DEF};rTaxas()}
+  else if(b.id==='wAddEx')addEx('Revisão','');
+  else if(b.classList.contains('exDel'))b.closest('.exrow').remove();
+  else if(b.dataset.ddel){const d=despesas().find(x=>x.id===b.dataset.ddel);if(d)confirmBox('Excluir despesa?',`${d.cat}: ${brl(d.valor)} em ${dataBR(d.data)}.`,'Excluir',async()=>{const ant=cfg;cfg={...cfg,despesas:despesas().filter(x=>x.id!==d.id)};try{await saveCfg();render();toast('Despesa excluída.')}catch(err){cfg=ant;throw err}})}
   else if(b.id==='bExp2'){tab='taxas';render();$('#bExp').click()}
   else if(b.id==='bExp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({versao:1,exportado:new Date().toISOString(),taxas:cfg,relogios:items},null,2)],{type:'application/json'}));a.download='backup-relogios-'+hoje()+'.json';document.body.appendChild(a);a.click();a.remove();cfg={...cfg,ultimoBackup:hoje()};sb.from('config').upsert({user_id:user.id,data:cfg,updated_at:new Date().toISOString()}).then(()=>render())}
 });
@@ -399,6 +473,9 @@ $('#toastU').addEventListener('click',async()=>{$('#toast').style.display='none'
 $('#addBtn').addEventListener('click',()=>openW(null));
 $('#q').addEventListener('input',render);
 document.addEventListener('submit',async e=>{
+  if(e.target.id==='fD'){e.preventDefault();const val=num($('#dVal').value);if(!(val>0)){toast('Informe o valor da despesa.');return}
+    const d={id:uid(),data:$('#dData').value||hoje(),cat:$('#dCat').value,desc:$('#dDesc').value.trim(),valor:val};const ant=cfg;cfg={...cfg,despesas:[...despesas(),d]};
+    try{await saveCfg();render();toast('Despesa lançada.')}catch(err){cfg=ant;erro(err)}return}
   if(e.target.id!=='fC')return;e.preventDefault();const n={...cfg};
   for(const i of e.target.querySelectorAll('[data-c]')){const v=num(i.value);if(!(v>=0)){toast('Valor inválido em uma das taxas.');return}n[i.dataset.c]=v}
   cfg=n;try{chk(await sb.from('config').upsert({user_id:user.id,data:cfg,updated_at:new Date().toISOString()}));toast('Taxas salvas.')}catch(err){erro(err)}
@@ -440,7 +517,7 @@ async function entrou(sess){
   if(user)await carregar();else{items=[];render()}
 }
 /* ---------- atualização automática ---------- */
-const APP_V=9;
+const APP_V=10;
 async function checaVersao(){
   try{
     if(document.querySelector('dialog[open]'))return;
@@ -452,7 +529,7 @@ async function checaVersao(){
 }
 checaVersao();setInterval(checaVersao,5*60*1000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checaVersao()});
-const C=window.CONFIG||{};$('#lVer').textContent='Versão 9 · '+(window.supabase?'Supabase OK':'Supabase NÃO carregou')+' · '+(C.SUPABASE_URL?'config OK':'config NÃO carregou');
+const C=window.CONFIG||{};$('#lVer').textContent='Versão 10 · '+(window.supabase?'Supabase OK':'Supabase NÃO carregou')+' · '+(C.SUPABASE_URL?'config OK':'config NÃO carregou');
 if(!window.supabase||!C.SUPABASE_URL||!C.SUPABASE_KEY||C.SUPABASE_URL.includes('COLE')){
   $('#lMsg').textContent='Site ainda não configurado: preencha o arquivo config.js com a URL e a chave do Supabase.';$('#lBtn').disabled=true;
 }else{
