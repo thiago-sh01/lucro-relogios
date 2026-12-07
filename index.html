@@ -113,14 +113,14 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 window.addEventListener('error',function(e){var f=e.filename||'',m=String(e.message||'');
 if(/ethereum|extension|metamask|solana|tronweb/i.test(m+f))return;if(f&&f.indexOf(location.origin)!==0&&f.indexOf('cdn.jsdelivr.net')<0)return;window.__diag('Erro: '+(e.message||(e.target&&e.target.src?'não carregou '+e.target.src:'desconhecido')))},true);
 window.addEventListener('unhandledrejection',function(e){if(/ethereum|extension/i.test(String(e.reason&&e.reason.stack||e.reason)))return;window.__diag('Erro: '+(e.reason&&e.reason.message||e.reason))});</script>
-<script src="config.js?v=4"></script>
+<script src="config.js?v=8"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <div id="login"><form id="fL" onsubmit="return false">
   <h2>Meus relógios</h2><p class="note" id="lMsg">Entre com o e-mail e a senha que você criou no Supabase.</p>
   <label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="username" required>
   <label for="lSenha">Senha</label><input id="lSenha" type="password" autocomplete="current-password" required>
   <button class="btn dark" id="lBtn">Entrar</button>
-  <p class="note" style="font-size:12px;margin-top:12px" id="lVer">Versão 7 · carregando…</p>
+  <p class="note" style="font-size:12px;margin-top:12px" id="lVer">Versão 8 · carregando…</p>
 </form></div>
 <header class="top"><div class="wrap">
   <div class="hd"><div><h1>Meus relógios</h1><p id="sub">Carregando seus dados…</p></div>
@@ -428,7 +428,20 @@ async function entrou(sess){
   user=sess?sess.user:null;$('#login').hidden=!!user;
   if(user)await carregar();else{items=[];render()}
 }
-const C=window.CONFIG||{};$('#lVer').textContent='Versão 7 · '+(window.supabase?'Supabase OK':'Supabase NÃO carregou')+' · '+(C.SUPABASE_URL?'config OK':'config NÃO carregou');
+/* ---------- atualização automática ---------- */
+const APP_V=8;
+async function checaVersao(){
+  try{
+    if(document.querySelector('dialog[open]'))return;
+    const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const v=Number((await r.json()).v)||0;if(v<=APP_V)return;
+    const k='tentou-v'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');
+    location.replace(location.pathname+'?v='+v);
+  }catch(e){}
+}
+checaVersao();setInterval(checaVersao,5*60*1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checaVersao()});
+const C=window.CONFIG||{};$('#lVer').textContent='Versão 8 · '+(window.supabase?'Supabase OK':'Supabase NÃO carregou')+' · '+(C.SUPABASE_URL?'config OK':'config NÃO carregou');
 if(!window.supabase||!C.SUPABASE_URL||!C.SUPABASE_KEY||C.SUPABASE_URL.includes('COLE')){
   $('#lMsg').textContent='Site ainda não configurado: preencha o arquivo config.js com a URL e a chave do Supabase.';$('#lBtn').disabled=true;
 }else{
