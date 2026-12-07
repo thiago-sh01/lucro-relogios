@@ -63,6 +63,7 @@ input,select{font:16px Inter;width:100%;min-height:44px;padding:8px 12px;border-
 .minp{font-size:12px;color:var(--mute);background:light-dark(#f4f6f2,#111917);border-radius:8px;padding:6px 8px;line-height:1.4}.minp b{color:var(--ink);font-weight:600;white-space:nowrap}
 .verdict{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--brass);border-radius:12px;padding:12px 14px;margin:14px 0;font-size:15px}
 .mhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin:22px 0 8px}.mhead h3{margin:0;font-size:18px}
+.iacmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}.iacmp figure{margin:0}.iacmp img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;background:#fff;border:1px solid var(--line)}.iacmp figcaption{font-size:13px;color:var(--mute);text-align:center}
 .chips{display:flex;flex-wrap:wrap;gap:4px}.chip{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}.chip.ok{color:var(--green2);border-color:light-dark(#b9d6c9,#2f5a4b)}.chip.al{color:var(--loss);border-color:currentColor}
 .checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}.checks .opt{font-weight:500;padding-left:38px}.checks .opt::before{content:"";position:absolute;left:12px;top:50%;width:18px;height:18px;margin-top:-9px;border:2px solid var(--line);border-radius:5px}.checks .opt:has(input:checked)::before{background:var(--green2);border-color:var(--green2);box-shadow:inset 0 0 0 3px var(--panel)}
 .tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:light-dark(#e6efe9,#1f3a31);color:var(--green2)}
@@ -117,14 +118,14 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 window.addEventListener('error',function(e){var f=e.filename||'',m=String(e.message||'');
 if(/ethereum|extension|metamask|solana|tronweb/i.test(m+f))return;if(f&&f.indexOf(location.origin)!==0&&f.indexOf('cdn.jsdelivr.net')<0)return;window.__diag('Erro: '+(e.message||(e.target&&e.target.src?'não carregou '+e.target.src:'desconhecido')))},true);
 window.addEventListener('unhandledrejection',function(e){if(/ethereum|extension/i.test(String(e.reason&&e.reason.stack||e.reason)))return;window.__diag('Erro: '+(e.reason&&e.reason.message||e.reason))});</script>
-<script src="config.js?v=10"></script>
+<script src="config.js?v=11"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <div id="login"><form id="fL" onsubmit="return false">
   <h2>Meus relógios</h2><p class="note" id="lMsg">Entre com o e-mail e a senha que você criou no Supabase.</p>
   <label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="username" required>
   <label for="lSenha">Senha</label><input id="lSenha" type="password" autocomplete="current-password" required>
   <button class="btn dark" id="lBtn">Entrar</button>
-  <p class="note" style="font-size:12px;margin-top:12px" id="lVer">Versão 10 · carregando…</p>
+  <p class="note" style="font-size:12px;margin-top:12px" id="lVer">Versão 11 · carregando…</p>
 </form></div>
 <header class="top"><div class="wrap">
   <div class="hd"><div><h1>Meus relógios</h1><p id="sub">Carregando seus dados…</p></div>
@@ -160,6 +161,11 @@ window.addEventListener('unhandledrejection',function(e){if(/ethereum|extension/
   <div class="db">
     <label for="wFoto">Foto</label>
     <div class="prev"><img id="wPrev" alt="" hidden><input id="wFoto" type="file" accept="image/*"></div>
+    <div id="iaBox" hidden><button type="button" class="btn ghost" id="iaBtn" style="margin-top:8px;min-height:40px">Melhorar foto com IA</button>
+      <p class="note" id="iaMsg">Fundo branco, sombra e luz de estúdio. O relógio não é alterado.</p>
+      <div class="iacmp" id="iaCmp" hidden><figure><img id="iaOrig" alt="Foto original"><figcaption>Original</figcaption></figure><figure><img id="iaNova" alt="Foto melhorada"><figcaption>Com IA</figcaption></figure></div>
+      <div class="opts" id="iaPick" hidden style="margin-top:8px"><label class="opt"><input type="radio" name="iaUse" value="ia" checked>Usar a da IA</label><label class="opt"><input type="radio" name="iaUse" value="orig">Manter a original</label></div>
+    </div>
     <label for="wMod">Modelo</label><input id="wMod" required placeholder="Ex.: Seiko 5 SNK809">
     <label>Condição</label>
     <div class="opts">
@@ -378,7 +384,7 @@ function toast(m,u){$('#toastM').textContent=m;undo=u||null;$('#toastU').hidden=
 const erro=e=>{console.error(e);toast('Não consegui salvar. '+traduz(e))};
 
 async function shrink(file,max){
-  const img=await createImageBitmap(file).catch(()=>null);if(!img)return null;
+  if(typeof createImageBitmap!=='function')return null;const img=await createImageBitmap(file).catch(()=>null);if(!img)return null;
   const r=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');
   c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
   return new Promise(res=>c.toBlob(res,'image/jpeg',.82));
@@ -390,16 +396,38 @@ function addEx(t,v){const r=document.createElement('div');r.className='exrow';
   r.innerHTML=`<select aria-label="Tipo de gasto">${EXT.map(x=>`<option>${x}</option>`).join('')}</select><input inputmode="decimal" placeholder="0,00" aria-label="Valor do gasto"><button type="button" class="btn ghost exDel" aria-label="Remover gasto">✕</button>`;
   r.querySelector('select').value=EXT.includes(t)?t:'Outros';r.querySelector('input').value=v||'';$('#wExtras').appendChild(r);if(!v)r.querySelector('input').focus()}
 function openW(id){
-  editId=id;fotoFile=null;const it=items.find(i=>i.id===id);
+  editId=id;fotoFile=null;iaReset();const it=items.find(i=>i.id===id);
   $('#dWt').textContent=it?'Editar relógio':'Cadastrar relógio';
   $('#wMod').value=it?.modelo||'';$('#wCusto').value=it?fmtIn(+it.custo):'';$('#wData').value=it?.dataCompra||hoje();$('#wObs').value=it?.obs||'';$('#wFoto').value='';
   document.querySelectorAll('[name=cond]').forEach(r=>r.checked=r.value===(it?.cond||'Novo'));
   $('#wExtras').innerHTML='';(Array.isArray(it?.extras)?it.extras:[]).forEach(x=>addEx(x.tipo,fmtIn(+x.valor)));
   const has=Array.isArray(it?.itens)?it.itens:[];document.querySelectorAll('[name=itm]').forEach(c=>c.checked=has.includes(c.value));
+  $('#iaBox').hidden=!(it&&furl(it));
   const p=$('#wPrev');if(it&&furl(it)){p.src=furl(it);p.hidden=false}else if(it?.fotoData){p.src=it.fotoData;p.hidden=false}else p.hidden=true;
   $('#dW').showModal();
 }
-$('#wFoto').addEventListener('change',e=>{fotoFile=e.target.files[0]||null;if(fotoFile){const p=$('#wPrev');p.src=URL.createObjectURL(fotoFile);p.hidden=false}});
+$('#wFoto').addEventListener('change',e=>{fotoFile=e.target.files[0]||null;iaReset();if(fotoFile){const p=$('#wPrev');p.src=URL.createObjectURL(fotoFile);p.hidden=false;$('#iaBox').hidden=false}});
+let iaBlob=null;
+function iaReset(){iaBlob=null;$('#iaCmp').hidden=true;$('#iaPick').hidden=true;$('#iaMsg').textContent='Fundo branco, sombra e luz de estúdio. O relógio não é alterado.';$('#iaBtn').disabled=false;$('#iaBtn').textContent='Melhorar foto com IA'}
+$('#iaBtn').addEventListener('click',async()=>{
+  const old=items.find(i=>i.id===editId);let src=fotoFile;
+  $('#iaBtn').disabled=true;$('#iaBtn').textContent='Melhorando… (até 20 s)';$('#iaMsg').textContent='Enviando a foto para a IA.';
+  try{
+    if(!src&&old&&furl(old)){const r=await fetch(furl(old));if(!r.ok)throw new Error('não consegui abrir a foto atual');src=await r.blob()}
+    if(!src)throw new Error('escolha uma foto primeiro');
+    const b=await shrink(src,2000),fd=new FormData();fd.append('imageFile',b||src,'foto.jpg');
+    const tok=(await sb.auth.getSession()).data.session?.access_token;
+    let resp;try{resp=await fetch(C.SUPABASE_URL+'/functions/v1/melhorar-foto',{method:'POST',headers:{Authorization:'Bearer '+tok,apikey:C.SUPABASE_KEY},body:fd})}catch(e){throw new Error('A IA ainda não foi instalada no Supabase ou está fora do ar.')}
+    if(!resp.ok){let m='erro '+resp.status;try{const j=await resp.json();if(j.error||j.message)m=j.error||j.message}catch(e){}
+      if(resp.status===404)m='A IA ainda não foi instalada no Supabase.';throw new Error(m)}
+    const data=await resp.blob();
+    if(!data||typeof data.size!=='number'||!data.size||!/^image\//.test(data.type||'image/'))throw new Error('a IA não devolveu imagem');
+    iaBlob=data;$('#iaOrig').src=URL.createObjectURL(src);$('#iaNova').src=URL.createObjectURL(data);
+    $('#iaCmp').hidden=false;$('#iaPick').hidden=false;document.querySelector('[name=iaUse][value=ia]').checked=true;
+    $('#iaMsg').textContent='Compare as duas e escolha qual salvar. A original fica guardada.';$('#iaBtn').textContent='Gerar de novo';
+  }catch(err){console.error(err);$('#iaMsg').textContent='Não deu certo: '+(err.message||err);$('#iaBtn').textContent='Tentar de novo'}
+  $('#iaBtn').disabled=false;
+});
 $('#fW').addEventListener('submit',async e=>{
   e.preventDefault();const custo=num($('#wCusto').value),modelo=$('#wMod').value.trim();
   if(!modelo||!(custo>=0)){toast('Preencha modelo e valor pago.');return}
@@ -407,10 +435,16 @@ $('#fW').addEventListener('submit',async e=>{
   const it={...(old||{id:uid(),criado:new Date().toISOString()}),modelo,custo,cond:document.querySelector('[name=cond]:checked').value,dataCompra:$('#wData').value,itens:[...document.querySelectorAll('[name=itm]:checked')].map(c=>c.value),extras:[...document.querySelectorAll('#wExtras .exrow')].map(r=>({tipo:r.querySelector('select').value,valor:num(r.querySelector('input').value)})).filter(x=>x.valor>0),obs:$('#wObs').value.trim()};
   $('#wSave').disabled=true;$('#wSave').textContent='Salvando…';
   try{
-    if(fotoFile){
-      const b=await shrink(fotoFile,1200),path=`${user.id}/${it.id}-${Date.now()}.jpg`;
-      chk(await sb.storage.from('fotos').upload(path,b||fotoFile,{contentType:b?'image/jpeg':fotoFile.type}));
-      it.fotoPath=path;delete it.fotoUrl;delete it.fotoData;delete it.fotoId;await assinar([path]);
+    const useIA=iaBlob&&document.querySelector('[name=iaUse]:checked')?.value==='ia';
+    const up=async(blob,suf,tipo)=>{const path=`${user.id}/${it.id}-${Date.now()}${suf}.jpg`;chk(await sb.storage.from('fotos').upload(path,blob,{contentType:tipo||'image/jpeg'}));return path};
+    if(useIA){
+      it.fotoPath=await up(iaBlob,'-ia');
+      if(fotoFile){const b=await shrink(fotoFile,1600);it.fotoOrigPath=await up(b||fotoFile,'-orig',b?'image/jpeg':fotoFile.type)}
+      else if(old&&fpath(old))it.fotoOrigPath=fpath(old);
+      delete it.fotoUrl;delete it.fotoData;delete it.fotoId;await assinar([it.fotoPath]);
+    }else if(fotoFile){
+      const b=await shrink(fotoFile,1200);const path=await up(b||fotoFile,'',b?'image/jpeg':fotoFile.type);
+      it.fotoPath=path;delete it.fotoOrigPath;delete it.fotoUrl;delete it.fotoData;delete it.fotoId;await assinar([path]);
     }
     await saveItem(it);$('#dW').close();toast(old?'Relógio atualizado.':'Relógio cadastrado.');
   }catch(err){erro(err)}
@@ -517,7 +551,7 @@ async function entrou(sess){
   if(user)await carregar();else{items=[];render()}
 }
 /* ---------- atualização automática ---------- */
-const APP_V=10;
+const APP_V=11;
 async function checaVersao(){
   try{
     if(document.querySelector('dialog[open]'))return;
@@ -529,7 +563,7 @@ async function checaVersao(){
 }
 checaVersao();setInterval(checaVersao,5*60*1000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checaVersao()});
-const C=window.CONFIG||{};$('#lVer').textContent='Versão 10 · '+(window.supabase?'Supabase OK':'Supabase NÃO carregou')+' · '+(C.SUPABASE_URL?'config OK':'config NÃO carregou');
+const C=window.CONFIG||{};$('#lVer').textContent='Versão 11 · '+(window.supabase?'Supabase OK':'Supabase NÃO carregou')+' · '+(C.SUPABASE_URL?'config OK':'config NÃO carregou');
 if(!window.supabase||!C.SUPABASE_URL||!C.SUPABASE_KEY||C.SUPABASE_URL.includes('COLE')){
   $('#lMsg').textContent='Site ainda não configurado: preencha o arquivo config.js com a URL e a chave do Supabase.';$('#lBtn').disabled=true;
 }else{
