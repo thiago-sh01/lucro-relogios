@@ -105,13 +105,18 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<script src="config.js"></script>
+<div id="diag" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99;background:#c63b2a;color:#fff;padding:10px 14px;font:14px/1.4 sans-serif"></div>
+<script>window.__diag=function(m){var d=document.getElementById('diag');d.style.display='block';d.textContent+=(d.textContent?' | ':'')+m};
+window.addEventListener('error',function(e){window.__diag('Erro: '+(e.message||(e.target&&e.target.src?'não carregou '+e.target.src:'desconhecido')))},true);
+window.addEventListener('unhandledrejection',function(e){window.__diag('Erro: '+(e.reason&&e.reason.message||e.reason))});</script>
+<script src="config.js?v=4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<div id="login"><form id="fL">
+<div id="login"><form id="fL" onsubmit="return false">
   <h2>Meus relógios</h2><p class="note" id="lMsg">Entre com o e-mail e a senha que você criou no Supabase.</p>
   <label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="username" required>
   <label for="lSenha">Senha</label><input id="lSenha" type="password" autocomplete="current-password" required>
   <button class="btn dark" id="lBtn">Entrar</button>
+  <p class="note" style="font-size:12px;margin-top:12px" id="lVer">Versão 4 · carregando…</p>
 </form></div>
 <header class="top"><div class="wrap">
   <div class="hd"><div><h1>Meus relógios</h1><p id="sub">Carregando seus dados…</p></div>
@@ -418,7 +423,7 @@ async function entrou(sess){
   user=sess?sess.user:null;$('#login').hidden=!!user;
   if(user)await carregar();else{items=[];render()}
 }
-const C=window.CONFIG||{};
+const C=window.CONFIG||{};$('#lVer').textContent='Versão 4 · '+(window.supabase?'Supabase OK':'Supabase NÃO carregou')+' · '+(C.SUPABASE_URL?'config OK':'config NÃO carregou');
 if(!window.supabase||!C.SUPABASE_URL||!C.SUPABASE_KEY||C.SUPABASE_URL.includes('COLE')){
   $('#lMsg').textContent='Site ainda não configurado: preencha o arquivo config.js com a URL e a chave do Supabase.';$('#lBtn').disabled=true;
 }else{
