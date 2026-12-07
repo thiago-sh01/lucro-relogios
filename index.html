@@ -292,7 +292,7 @@ const chk=r=>{if(r.error)throw r.error;return r};
 async function saveItem(it){const d={...it};delete d.id;chk(await sb.from('relogios').upsert({id:it.id,user_id:user.id,data:d,updated_at:new Date().toISOString()}));const k=items.findIndex(x=>x.id===it.id);k<0?items.push(it):items[k]=it;render()}
 async function delItem(id){chk(await sb.from('relogios').delete().eq('id',id));items=items.filter(i=>i.id!==id);render()}
 function toast(m,u){$('#toastM').textContent=m;undo=u||null;$('#toastU').hidden=!u;const t=$('#toast');t.style.display='flex';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',u?7000:3000)}
-const erro=e=>{console.error(e);toast('Não consegui salvar. Confira a internet e tente de novo.')};
+const erro=e=>{console.error(e);toast('Não consegui salvar. '+traduz(e))};
 
 async function shrink(file,max){
   const img=await createImageBitmap(file).catch(()=>null);if(!img)return null;
@@ -398,12 +398,20 @@ document.addEventListener('change',async e=>{
     toast(n+' relógio(s) importado(s).')}catch(err){console.error(err);toast('Arquivo de backup inválido.')}
   e.target.value='';
 });
+function traduz(e){const m=String(e&&(e.message||e.error_description||e)||'erro desconhecido');
+  if(/invalid login credentials/i.test(m))return 'E-mail ou senha incorretos. Confira o usuário em Supabase → Authentication → Users.';
+  if(/not confirmed/i.test(m))return 'Usuário ainda não confirmado. No Supabase, em Authentication → Users, abra seu usuário e confirme o e-mail.';
+  if(/tempo esgotado|failed to fetch|network/i.test(m))return 'Não consegui falar com o Supabase ('+m+'). Confira a internet e se o projeto do Supabase está ativo (não pausado).';
+  if(/relation|does not exist|schema cache|could not find the table/i.test(m))return 'As tabelas não existem no Supabase. Rode o arquivo supabase/setup.sql no SQL Editor. Detalhe: '+m;
+  if(/row-level security|permission denied/i.test(m))return 'Sem permissão no banco. Rode de novo o supabase/setup.sql. Detalhe: '+m;
+  return 'Erro: '+m}
+window.addEventListener('error',ev=>{const l=$('#lMsg');if(l&&!$('#login').hidden)l.textContent='Erro no site: '+ev.message});
 async function carregar(){
   $('#sub').textContent='Carregando seus dados…';
   try{const r=chk(await sb.from('relogios').select('id,data'));items=r.data.map(x=>({...x.data,id:x.id}));
     const c=await sb.from('config').select('data').maybeSingle();if(c.data&&c.data.data)cfg={...DEF,...c.data.data};
     $('#warn').innerHTML='';}
-  catch(err){console.error(err);$('#warn').innerHTML='<div class="warn">Não consegui carregar seus dados. Confira a internet e recarregue a página.</div>'}
+  catch(err){console.error(err);const w=document.createElement('div');w.className='warn';w.textContent='Não consegui carregar seus dados. '+traduz(err);$('#warn').replaceChildren(w)}
   render();
 }
 async function entrou(sess){
@@ -418,11 +426,13 @@ if(!window.supabase||!C.SUPABASE_URL||!C.SUPABASE_KEY||C.SUPABASE_URL.includes('
   sb.auth.getSession().then(({data})=>entrou(data.session));
   sb.auth.onAuthStateChange((ev,sess)=>{if(ev==='SIGNED_OUT')entrou(null)});
   $('#fL').addEventListener('submit',async e=>{
-    e.preventDefault();$('#lBtn').disabled=true;$('#lBtn').textContent='Entrando…';
-    const {data,error}=await sb.auth.signInWithPassword({email:$('#lEmail').value.trim(),password:$('#lSenha').value});
+    e.preventDefault();$('#lBtn').disabled=true;$('#lBtn').textContent='Entrando…';$('#lMsg').textContent='Conectando ao Supabase…';
+    let res;
+    try{res=await Promise.race([sb.auth.signInWithPassword({email:$('#lEmail').value.trim(),password:$('#lSenha').value}),new Promise((_,rj)=>setTimeout(()=>rj(new Error('tempo esgotado')),20000))])}
+    catch(err){res={error:err}}
     $('#lBtn').disabled=false;$('#lBtn').textContent='Entrar';
-    if(error){$('#lMsg').textContent='E-mail ou senha incorretos.';return}
-    $('#lSenha').value='';entrou(data.session);
+    if(res.error){$('#lMsg').textContent=traduz(res.error);return}
+    $('#lSenha').value='';$('#lMsg').textContent='';entrou(res.data.session);
   });
   $('#sairBtn').addEventListener('click',()=>sb.auth.signOut());
 }
