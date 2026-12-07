@@ -54,8 +54,9 @@ h1{font-size:clamp(28px,4vw,42px);line-height:1.05;margin:0;font-weight:800}
 input,select{font:16px Inter;width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-.ph{aspect-ratio:4/3;background:light-dark(#e8ebe6,#222b27);display:grid;place-items:center;color:var(--mute);font-size:13px}
-.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{position:relative;aspect-ratio:1/1;min-height:0;overflow:hidden;flex:none;background:light-dark(#e8ebe6,#222b27);display:grid;place-items:center;color:var(--mute);font-size:13px}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.th{display:flex;gap:10px;align-items:flex-start}.th .ph{width:64px;height:64px;aspect-ratio:auto;border-radius:10px;font-size:11px;text-align:center}
 .cb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
 .cb h3{margin:0;font-size:18px;line-height:1.2}
 .chips{display:flex;flex-wrap:wrap;gap:4px}.chip{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}.chip.ok{color:var(--green2);border-color:light-dark(#b9d6c9,#2f5a4b)}.chip.al{color:var(--loss);border-color:currentColor}
@@ -107,8 +108,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <body>
 <div id="diag" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99;background:#c63b2a;color:#fff;padding:10px 14px;font:14px/1.4 sans-serif"></div>
 <script>window.__diag=function(m){var d=document.getElementById('diag');d.style.display='block';d.textContent+=(d.textContent?' | ':'')+m};
-window.addEventListener('error',function(e){window.__diag('Erro: '+(e.message||(e.target&&e.target.src?'não carregou '+e.target.src:'desconhecido')))},true);
-window.addEventListener('unhandledrejection',function(e){window.__diag('Erro: '+(e.reason&&e.reason.message||e.reason))});</script>
+window.addEventListener('error',function(e){var f=e.filename||'',m=String(e.message||'');
+if(/ethereum|extension|metamask|solana|tronweb/i.test(m+f))return;if(f&&f.indexOf(location.origin)!==0&&f.indexOf('cdn.jsdelivr.net')<0)return;window.__diag('Erro: '+(e.message||(e.target&&e.target.src?'não carregou '+e.target.src:'desconhecido')))},true);
+window.addEventListener('unhandledrejection',function(e){if(/ethereum|extension/i.test(String(e.reason&&e.reason.stack||e.reason)))return;window.__diag('Erro: '+(e.reason&&e.reason.message||e.reason))});</script>
 <script src="config.js?v=4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <div id="login"><form id="fL" onsubmit="return false">
@@ -116,7 +118,7 @@ window.addEventListener('unhandledrejection',function(e){window.__diag('Erro: '+
   <label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="username" required>
   <label for="lSenha">Senha</label><input id="lSenha" type="password" autocomplete="current-password" required>
   <button class="btn dark" id="lBtn">Entrar</button>
-  <p class="note" style="font-size:12px;margin-top:12px" id="lVer">Versão 5 · carregando…</p>
+  <p class="note" style="font-size:12px;margin-top:12px" id="lVer">Versão 6 · carregando…</p>
 </form></div>
 <header class="top"><div class="wrap">
   <div class="hd"><div><h1>Meus relógios</h1><p id="sub">Carregando seus dados…</p></div>
@@ -155,6 +157,7 @@ window.addEventListener('unhandledrejection',function(e){window.__diag('Erro: '+
       <label class="opt"><input type="radio" name="cond" value="Novo" checked>Novo</label>
       <label class="opt"><input type="radio" name="cond" value="Semi novo">Semi novo</label>
       <label class="opt"><input type="radio" name="cond" value="Usado">Usado</label>
+      <label class="opt"><input type="radio" name="cond" value="Vintage">Vintage</label>
     </div>
     <div class="in2">
       <div><label for="wCusto">Valor que paguei (R$)</label><input id="wCusto" inputmode="decimal" required placeholder="0,00"></div>
@@ -271,7 +274,7 @@ function rEstoque(l){
 }
 function rVend(l){
   $('#view').innerHTML=l.length?`<div class="scroll"><table class="stack"><thead><tr><th>Relógio</th><th>Data</th><th>Canal</th><th class="r">Vendi por</th><th class="r">Taxa</th><th class="r">Frete/outros</th><th class="r">Líquido</th><th class="r">Paguei</th><th class="r">Lucro</th><th></th></tr></thead><tbody>
-  ${l.map(i=>{const v=i.venda;return`<tr><td><b>${esc(i.modelo)}</b><br><span class="note">${esc(i.cond)}</span>${chips(i)}</td><td>${dataBR(v.data)}</td><td>${canalNome(v.canal)}${v.canal==='ml'?(v.tipo==='premium'?' Premium':' Clássico'):v.canal==='olx'?({frete:' Frete Grátis',parc:' Frete Grátis + Parcelado'}[v.tipo]||' Padrão'):''}</td>
+  ${l.map(i=>{const v=i.venda;return`<tr><td><div class="th"><div class="ph">${foto(i)}</div><div><b>${esc(i.modelo)}</b><br><span class="note">${esc(i.cond)}</span>${chips(i)}</div></div></td><td>${dataBR(v.data)}</td><td>${canalNome(v.canal)}${v.canal==='ml'?(v.tipo==='premium'?' Premium':' Clássico'):v.canal==='olx'?({frete:' Frete Grátis',parc:' Frete Grátis + Parcelado'}[v.tipo]||' Padrão'):''}</td>
   <td class="r">${brl(v.preco)}</td><td class="r">${brl(v.taxa)}<br><span class="note">${pct(v.taxaPct)}${v.taxaFixa?' + '+brl(v.taxaFixa):''}${v.taxaManual?' (manual)':''}</span></td><td class="r">${brl(v.frete)}</td><td class="r">${brl(v.liquido)}</td><td class="r">${brl(i.custo)}</td>
   <td class="r"><b class="${v.lucro<0?'neg':'pos'}">${brl(v.lucro)}</b></td><td><button class="btn ghost" data-unsell="${esc(i.id)}">Desfazer venda</button></td></tr>`}).join('')}</tbody></table></div>`
   :`<div class="emptybox">Nenhuma venda registrada ainda. No estoque, clique em “Vendi” no relógio vendido.</div>`;
@@ -423,7 +426,7 @@ async function entrou(sess){
   user=sess?sess.user:null;$('#login').hidden=!!user;
   if(user)await carregar();else{items=[];render()}
 }
-const C=window.CONFIG||{};$('#lVer').textContent='Versão 5 · '+(window.supabase?'Supabase OK':'Supabase NÃO carregou')+' · '+(C.SUPABASE_URL?'config OK':'config NÃO carregou');
+const C=window.CONFIG||{};$('#lVer').textContent='Versão 6 · '+(window.supabase?'Supabase OK':'Supabase NÃO carregou')+' · '+(C.SUPABASE_URL?'config OK':'config NÃO carregou');
 if(!window.supabase||!C.SUPABASE_URL||!C.SUPABASE_KEY||C.SUPABASE_URL.includes('COLE')){
   $('#lMsg').textContent='Site ainda não configurado: preencha o arquivo config.js com a URL e a chave do Supabase.';$('#lBtn').disabled=true;
 }else{
