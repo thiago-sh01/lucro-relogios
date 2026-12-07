@@ -32,7 +32,7 @@ create policy "dono config" on public.config
 
 -- 4. Pasta de fotos (bucket "fotos")
 insert into storage.buckets (id, name, public)
-values ('fotos', 'fotos', true)
+values ('fotos', 'fotos', false)
 on conflict (id) do nothing;
 
 drop policy if exists "fotos enviar" on storage.objects;
@@ -48,4 +48,9 @@ create policy "fotos alterar" on storage.objects
 drop policy if exists "fotos apagar" on storage.objects;
 create policy "fotos apagar" on storage.objects
   for delete to authenticated
+  using (bucket_id = 'fotos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+drop policy if exists "fotos ver" on storage.objects;
+create policy "fotos ver" on storage.objects
+  for select to authenticated
   using (bucket_id = 'fotos' and (storage.foldername(name))[1] = auth.uid()::text);

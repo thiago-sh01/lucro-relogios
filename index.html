@@ -113,14 +113,14 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 window.addEventListener('error',function(e){var f=e.filename||'',m=String(e.message||'');
 if(/ethereum|extension|metamask|solana|tronweb/i.test(m+f))return;if(f&&f.indexOf(location.origin)!==0&&f.indexOf('cdn.jsdelivr.net')<0)return;window.__diag('Erro: '+(e.message||(e.target&&e.target.src?'não carregou '+e.target.src:'desconhecido')))},true);
 window.addEventListener('unhandledrejection',function(e){if(/ethereum|extension/i.test(String(e.reason&&e.reason.stack||e.reason)))return;window.__diag('Erro: '+(e.reason&&e.reason.message||e.reason))});</script>
-<script src="config.js?v=8"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="config.js?v=9"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <div id="login"><form id="fL" onsubmit="return false">
   <h2>Meus relógios</h2><p class="note" id="lMsg">Entre com o e-mail e a senha que você criou no Supabase.</p>
   <label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="username" required>
   <label for="lSenha">Senha</label><input id="lSenha" type="password" autocomplete="current-password" required>
   <button class="btn dark" id="lBtn">Entrar</button>
-  <p class="note" style="font-size:12px;margin-top:12px" id="lVer">Versão 8 · carregando…</p>
+  <p class="note" style="font-size:12px;margin-top:12px" id="lVer">Versão 9 · carregando…</p>
 </form></div>
 <header class="top"><div class="wrap">
   <div class="hd"><div><h1>Meus relógios</h1><p id="sub">Carregando seus dados…</p></div>
@@ -137,6 +137,7 @@ window.addEventListener('unhandledrejection',function(e){if(/ethereum|extension/
 </div></header>
 <main class="main"><div class="wrap">
   <div id="warn"></div>
+  <div class="warn" id="bkWarn" hidden><span></span> <button type="button" class="btn ghost" id="bExp2" style="min-height:36px;margin-left:8px">Baixar backup agora</button></div>
   <div class="bar2">
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" data-t="estoque" aria-selected="true">Estoque</button>
@@ -217,7 +218,7 @@ const pct=n=>(Number(n)||0).toLocaleString('pt-BR',{maximumFractionDigits:2})+'%
 const num=s=>{if(s==null)return NaN;s=String(s).trim().replace(/[R$\s]/g,'');if(!s)return NaN;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return parseFloat(s)};
 const fmtIn=n=>Number.isFinite(n)?n.toFixed(2).replace('.',','):'';
 const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const dataBR=s=>{if(!s)return'';const[y,m,d]=String(s).split('-');return d&&m&&y?`${d}/${m}/${y}`:''};
+const dataBR=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||''));return m?`${m[3]}/${m[2]}/${m[1]}`:''};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 
 const DEF={mlClassico:12.5,mlPremium:17.5,mlLimite:79,mlFixo1:6.25,mlFixo2:6.5,mlFixo3:6.75,olx:0,olxFrete:29.9,olxParc:5,clockhub:15,clockhubFixo:0,outro:0};
@@ -226,7 +227,7 @@ const CANAIS=[{k:'ml',n:'Mercado Livre'},{k:'olx',n:'OLX'},{k:'clockhub',n:'Cloc
 const ITENS=[['caixa','Caixa original',1],['manual','Manual',1],['certificado','Certificado / garantia',1],['nf','Nota fiscal',1],['pulseira','Pulseira original',1],['elos','Elos extras',1],['revisado','Revisado',1],['funcionando','Funcionando 100%',1],['polido','Já foi polido',0],['trocada','Tem peça trocada',0],['marcas','Arranhões / marcas',0],['paralelo','Peça paralela / réplica',0]];
 $('#wChecks').innerHTML=ITENS.map(([k,n])=>`<label class="opt"><input type="checkbox" name="itm" value="${k}">${n}</label>`).join('');
 const chips=i=>{const a=Array.isArray(i.itens)?i.itens:[];const l=ITENS.filter(x=>a.includes(x[0]));return l.length?`<div class="chips">${l.map(x=>`<span class="chip ${x[2]?'ok':'al'}">${x[2]?'✓':'!'} ${x[1]}</span>`).join('')}</div>`:''};
-const canalNome=k=>(CANAIS.find(c=>c.k===k)||{n:k}).n;
+const canalNome=k=>(CANAIS.find(c=>c.k===k)||{n:esc(k)}).n;
 
 function taxaAuto(canal,tipo,p){
   if(!(p>0))return{pct:0,fixo:0,valor:0};
@@ -256,6 +257,8 @@ function render(){
   const porC=CANAIS.map(c=>{const v=vend.filter(i=>i.venda.canal===c.k);return{...c,q:v.length,l:v.reduce((a,i)=>a+i.venda.lucro,0),t:v.reduce((a,i)=>a+i.venda.taxa,0)}}).filter(c=>c.q);
   const mc=Math.max(1,...porC.map(c=>Math.abs(c.l)));
   $('#canais').innerHTML=porC.length?porC.map(c=>`<div class="bar"><span>${c.n} (${c.q})</span><div class="track"><i class="${c.l<0?'n':''}" style="width:${Math.abs(c.l)/mc*100}%"></i></div><span class="num">${brl(c.l)}</span></div>`).join(''):'<p class="empty-dark">Sem vendas por canal ainda.</p>';
+  const ub=cfg.ultimoBackup,dias=ub?Math.floor((new Date(hoje())-new Date(ub))/864e5):null;
+  const bk=$('#bkWarn');if(bk){bk.hidden=!(user&&items.length&&(dias===null||dias>30));bk.querySelector('span').textContent=dias===null?'Você ainda não baixou nenhum backup dos seus dados.':'Seu último backup foi há '+dias+' dias.'}
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
   $('#q').hidden=tab==='taxas';
   const q=$('#q').value.trim().toLowerCase(),f=i=>!q||String(i.modelo).toLowerCase().includes(q);
@@ -263,7 +266,10 @@ function render(){
   else if(tab==='vendidos')rVend(vend.filter(f).sort((a,b)=>String(b.venda.data).localeCompare(String(a.venda.data))));
   else rTaxas();
 }
-const foto=i=>i.fotoUrl&&String(i.fotoUrl).startsWith('https://')?`<img src="${esc(i.fotoUrl)}" alt="${esc(i.modelo)}" loading="lazy">`:i.fotoData&&String(i.fotoData).startsWith('data:image/')?`<img src="${esc(i.fotoData)}" alt="${esc(i.modelo)}">`:'Sem foto';
+let urls={};
+const fpath=i=>i.fotoPath||(i.fotoUrl&&String(i.fotoUrl).split('/object/public/fotos/')[1])||'';
+const furl=i=>{const u=urls[fpath(i)];return u&&String(u).startsWith('https://')?u:''};
+const foto=i=>furl(i)?`<img src="${esc(furl(i))}" alt="${esc(i.modelo)}" loading="lazy">`:i.fotoData&&String(i.fotoData).startsWith('data:image/')?`<img src="${esc(i.fotoData)}" alt="${esc(i.modelo)}">`:'Sem foto';
 function rEstoque(l){
   $('#view').innerHTML=l.length?`<div class="grid">${l.map(i=>`<article class="card"><div class="ph">${foto(i)}</div><div class="cb">
   <div><span class="tag">${esc(i.cond)}</span></div><h3>${esc(i.modelo)}</h3>
@@ -319,7 +325,7 @@ function openW(id){
   $('#wMod').value=it?.modelo||'';$('#wCusto').value=it?fmtIn(+it.custo):'';$('#wData').value=it?.dataCompra||hoje();$('#wObs').value=it?.obs||'';$('#wFoto').value='';
   document.querySelectorAll('[name=cond]').forEach(r=>r.checked=r.value===(it?.cond||'Novo'));
   const has=Array.isArray(it?.itens)?it.itens:[];document.querySelectorAll('[name=itm]').forEach(c=>c.checked=has.includes(c.value));
-  const p=$('#wPrev');if(it?.fotoUrl){p.src=it.fotoUrl;p.hidden=false}else if(it?.fotoData){p.src=it.fotoData;p.hidden=false}else p.hidden=true;
+  const p=$('#wPrev');if(it&&furl(it)){p.src=furl(it);p.hidden=false}else if(it?.fotoData){p.src=it.fotoData;p.hidden=false}else p.hidden=true;
   $('#dW').showModal();
 }
 $('#wFoto').addEventListener('change',e=>{fotoFile=e.target.files[0]||null;if(fotoFile){const p=$('#wPrev');p.src=URL.createObjectURL(fotoFile);p.hidden=false}});
@@ -333,7 +339,7 @@ $('#fW').addEventListener('submit',async e=>{
     if(fotoFile){
       const b=await shrink(fotoFile,1200),path=`${user.id}/${it.id}-${Date.now()}.jpg`;
       chk(await sb.storage.from('fotos').upload(path,b||fotoFile,{contentType:b?'image/jpeg':fotoFile.type}));
-      it.fotoUrl=sb.storage.from('fotos').getPublicUrl(path).data.publicUrl;delete it.fotoData;delete it.fotoId;
+      it.fotoPath=path;delete it.fotoUrl;delete it.fotoData;delete it.fotoId;await assinar([path]);
     }
     await saveItem(it);$('#dW').close();toast(old?'Relógio atualizado.':'Relógio cadastrado.');
   }catch(err){erro(err)}
@@ -386,7 +392,8 @@ document.addEventListener('click',e=>{
   else if(b.dataset.del){const it=items.find(i=>i.id===b.dataset.del);confirmBox('Excluir relógio?',`“${it.modelo}” será removido do estoque.`,'Excluir',async()=>{await delItem(it.id);toast('Relógio excluído.',async()=>saveItem(it))})}
   else if(b.dataset.unsell){const it=items.find(i=>i.id===b.dataset.unsell);confirmBox('Desfazer venda?',`“${it.modelo}” volta para o estoque e a venda some dos números.`,'Desfazer venda',async()=>{const c={...it};delete c.venda;await saveItem(c);toast('Venda desfeita.',async()=>saveItem(it))})}
   else if(b.id==='cRes'){cfg={...DEF};rTaxas()}
-  else if(b.id==='bExp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({versao:1,exportado:new Date().toISOString(),taxas:cfg,relogios:items},null,2)],{type:'application/json'}));a.download='backup-relogios-'+hoje()+'.json';document.body.appendChild(a);a.click();a.remove()}
+  else if(b.id==='bExp2'){tab='taxas';render();$('#bExp').click()}
+  else if(b.id==='bExp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({versao:1,exportado:new Date().toISOString(),taxas:cfg,relogios:items},null,2)],{type:'application/json'}));a.download='backup-relogios-'+hoje()+'.json';document.body.appendChild(a);a.click();a.remove();cfg={...cfg,ultimoBackup:hoje()};sb.from('config').upsert({user_id:user.id,data:cfg,updated_at:new Date().toISOString()}).then(()=>render())}
 });
 $('#toastU').addEventListener('click',async()=>{$('#toast').style.display='none';if(undo)try{await undo()}catch(err){erro(err)}undo=null});
 $('#addBtn').addEventListener('click',()=>openW(null));
@@ -416,9 +423,13 @@ function traduz(e){const m=String(e&&(e.message||e.error_description||e)||'erro 
   if(/row-level security|permission denied/i.test(m))return 'Sem permissão no banco. Rode de novo o supabase/setup.sql. Detalhe: '+m;
   return 'Erro: '+m}
 window.addEventListener('error',ev=>{const l=$('#lMsg');if(l&&!$('#login').hidden)l.textContent='Erro no site: '+ev.message});
+async function assinar(paths){
+  paths=paths.filter(p=>p&&!urls[p]);if(!paths.length)return;
+  try{const r=await sb.storage.from('fotos').createSignedUrls(paths,60*60*24);for(const x of r.data||[])if(x.signedUrl)urls[x.path]=x.signedUrl}catch(e){console.error(e)}
+}
 async function carregar(){
   $('#sub').textContent='Carregando seus dados…';
-  try{const r=chk(await sb.from('relogios').select('id,data'));items=r.data.map(x=>({...x.data,id:x.id}));
+  try{const r=chk(await sb.from('relogios').select('id,data'));items=r.data.map(x=>({...x.data,id:x.id}));await assinar(items.map(fpath));
     const c=await sb.from('config').select('data').maybeSingle();if(c.data&&c.data.data)cfg={...DEF,...c.data.data};
     $('#warn').innerHTML='';}
   catch(err){console.error(err);const w=document.createElement('div');w.className='warn';w.textContent='Não consegui carregar seus dados. '+traduz(err);$('#warn').replaceChildren(w)}
@@ -429,7 +440,7 @@ async function entrou(sess){
   if(user)await carregar();else{items=[];render()}
 }
 /* ---------- atualização automática ---------- */
-const APP_V=8;
+const APP_V=9;
 async function checaVersao(){
   try{
     if(document.querySelector('dialog[open]'))return;
@@ -441,7 +452,7 @@ async function checaVersao(){
 }
 checaVersao();setInterval(checaVersao,5*60*1000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checaVersao()});
-const C=window.CONFIG||{};$('#lVer').textContent='Versão 8 · '+(window.supabase?'Supabase OK':'Supabase NÃO carregou')+' · '+(C.SUPABASE_URL?'config OK':'config NÃO carregou');
+const C=window.CONFIG||{};$('#lVer').textContent='Versão 9 · '+(window.supabase?'Supabase OK':'Supabase NÃO carregou')+' · '+(C.SUPABASE_URL?'config OK':'config NÃO carregou');
 if(!window.supabase||!C.SUPABASE_URL||!C.SUPABASE_KEY||C.SUPABASE_URL.includes('COLE')){
   $('#lMsg').textContent='Site ainda não configurado: preencha o arquivo config.js com a URL e a chave do Supabase.';$('#lBtn').disabled=true;
 }else{
