@@ -16,7 +16,7 @@
    LAYOUT: painel no topo, abas Estoque / Vendidos / Taxas, cartões em grade; uma coluna no celular. */
 :root{color-scheme:light dark;--bg:light-dark(#f3f3f0,#0e1412);--panel:light-dark(#fff,#18201d);--ink:light-dark(#141a18,#eef1ee);--mute:light-dark(#5c6662,#9aa7a1);--line:light-dark(#dfe2dd,#2a3430);--green:#0f3d33;--green2:light-dark(#165446,#5fc3a3);--brass:#c9a24a;--loss:light-dark(#c63b2a,#ff7a66);--gain:light-dark(#137a54,#5fd3a0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.num{font-family:Archivo,Inter,sans-serif}
 .num,td.r{font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -116,7 +116,7 @@ window.addEventListener('unhandledrejection',function(e){window.__diag('Erro: '+
   <label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="username" required>
   <label for="lSenha">Senha</label><input id="lSenha" type="password" autocomplete="current-password" required>
   <button class="btn dark" id="lBtn">Entrar</button>
-  <p class="note" style="font-size:12px;margin-top:12px" id="lVer">Versão 4 · carregando…</p>
+  <p class="note" style="font-size:12px;margin-top:12px" id="lVer">Versão 5 · carregando…</p>
 </form></div>
 <header class="top"><div class="wrap">
   <div class="hd"><div><h1>Meus relógios</h1><p id="sub">Carregando seus dados…</p></div>
@@ -423,7 +423,7 @@ async function entrou(sess){
   user=sess?sess.user:null;$('#login').hidden=!!user;
   if(user)await carregar();else{items=[];render()}
 }
-const C=window.CONFIG||{};$('#lVer').textContent='Versão 4 · '+(window.supabase?'Supabase OK':'Supabase NÃO carregou')+' · '+(C.SUPABASE_URL?'config OK':'config NÃO carregou');
+const C=window.CONFIG||{};$('#lVer').textContent='Versão 5 · '+(window.supabase?'Supabase OK':'Supabase NÃO carregou')+' · '+(C.SUPABASE_URL?'config OK':'config NÃO carregou');
 if(!window.supabase||!C.SUPABASE_URL||!C.SUPABASE_KEY||C.SUPABASE_URL.includes('COLE')){
   $('#lMsg').textContent='Site ainda não configurado: preencha o arquivo config.js com a URL e a chave do Supabase.';$('#lBtn').disabled=true;
 }else{
