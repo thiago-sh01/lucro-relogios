@@ -99,7 +99,9 @@ dialog::backdrop{background:#0008}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#141a18;color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;display:none;z-index:9;gap:12px;align-items:center}
 .toast button{background:none;border:0;color:var(--brass);font:600 15px Inter;cursor:pointer;min-height:32px}
 @media(max-width:760px){.bars{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.kpis{grid-template-columns:minmax(0,1fr)}.kpi{padding:14px 16px}.bar2{flex-direction:column;align-items:stretch}.search{max-width:none}.tabs{justify-content:stretch}.tab{flex:1;padding:0 6px}
+@media(max-width:600px){.kpis{grid-template-columns:minmax(0,1fr)}.kpi{padding:14px 16px}.bar2{flex-direction:column;align-items:stretch}.search{max-width:none;flex:none}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cb{padding:10px 10px 12px;gap:4px}.cb h3{font-size:15px}.cb .row{font-size:13px}
+.chips .chip{font-size:11px;padding:1px 6px}.acts{flex-wrap:wrap;gap:6px;padding-top:6px}.acts .btn{min-height:38px;font-size:14px}.acts .btn.dark{flex:1 1 100%}.tabs{justify-content:stretch}.tab{flex:1;padding:0 6px}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.5em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.track i{transition:width .5s ease}}
 </style>
@@ -118,7 +120,7 @@ window.addEventListener('unhandledrejection',function(e){if(/ethereum|extension/
   <label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="username" required>
   <label for="lSenha">Senha</label><input id="lSenha" type="password" autocomplete="current-password" required>
   <button class="btn dark" id="lBtn">Entrar</button>
-  <p class="note" style="font-size:12px;margin-top:12px" id="lVer">Versão 6 · carregando…</p>
+  <p class="note" style="font-size:12px;margin-top:12px" id="lVer">Versão 7 · carregando…</p>
 </form></div>
 <header class="top"><div class="wrap">
   <div class="hd"><div><h1>Meus relógios</h1><p id="sub">Carregando seus dados…</p></div>
@@ -426,7 +428,7 @@ async function entrou(sess){
   user=sess?sess.user:null;$('#login').hidden=!!user;
   if(user)await carregar();else{items=[];render()}
 }
-const C=window.CONFIG||{};$('#lVer').textContent='Versão 6 · '+(window.supabase?'Supabase OK':'Supabase NÃO carregou')+' · '+(C.SUPABASE_URL?'config OK':'config NÃO carregou');
+const C=window.CONFIG||{};$('#lVer').textContent='Versão 7 · '+(window.supabase?'Supabase OK':'Supabase NÃO carregou')+' · '+(C.SUPABASE_URL?'config OK':'config NÃO carregou');
 if(!window.supabase||!C.SUPABASE_URL||!C.SUPABASE_KEY||C.SUPABASE_URL.includes('COLE')){
   $('#lMsg').textContent='Site ainda não configurado: preencha o arquivo config.js com a URL e a chave do Supabase.';$('#lBtn').disabled=true;
 }else{
