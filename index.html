@@ -64,6 +64,8 @@ input,select{font:16px Inter;width:100%;min-height:44px;padding:8px 12px;border-
 .verdict{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--brass);border-radius:12px;padding:12px 14px;margin:14px 0;font-size:15px}
 .mhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin:22px 0 8px}.mhead h3{margin:0;font-size:18px}
 .iacmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}.iacmp figure{margin:0}.iacmp img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;background:#fff;border:1px solid var(--line)}.iacmp figcaption{font-size:13px;color:var(--mute);text-align:center}
+.lote{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:16px}
+.lote .card{padding:10px;gap:8px}.lote .iacmp{margin:0}.lote .st{font-size:14px;color:var(--mute)}.lote .acts{padding-top:0}
 .chips{display:flex;flex-wrap:wrap;gap:4px}.chip{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}.chip.ok{color:var(--green2);border-color:light-dark(#b9d6c9,#2f5a4b)}.chip.al{color:var(--loss);border-color:currentColor}
 .checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}.checks .opt{font-weight:500;padding-left:38px}.checks .opt::before{content:"";position:absolute;left:12px;top:50%;width:18px;height:18px;margin-top:-9px;border:2px solid var(--line);border-radius:5px}.checks .opt:has(input:checked)::before{background:var(--green2);border-color:var(--green2);box-shadow:inset 0 0 0 3px var(--panel)}
 .tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:light-dark(#e6efe9,#1f3a31);color:var(--green2)}
@@ -118,14 +120,14 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 window.addEventListener('error',function(e){var f=e.filename||'',m=String(e.message||'');
 if(/ethereum|extension|metamask|solana|tronweb/i.test(m+f))return;if(f&&f.indexOf(location.origin)!==0&&f.indexOf('cdn.jsdelivr.net')<0)return;window.__diag('Erro: '+(e.message||(e.target&&e.target.src?'não carregou '+e.target.src:'desconhecido')))},true);
 window.addEventListener('unhandledrejection',function(e){if(/ethereum|extension/i.test(String(e.reason&&e.reason.stack||e.reason)))return;window.__diag('Erro: '+(e.reason&&e.reason.message||e.reason))});</script>
-<script src="config.js?v=11"></script>
+<script src="config.js?v=12"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <div id="login"><form id="fL" onsubmit="return false">
   <h2>Meus relógios</h2><p class="note" id="lMsg">Entre com o e-mail e a senha que você criou no Supabase.</p>
   <label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="username" required>
   <label for="lSenha">Senha</label><input id="lSenha" type="password" autocomplete="current-password" required>
   <button class="btn dark" id="lBtn">Entrar</button>
-  <p class="note" style="font-size:12px;margin-top:12px" id="lVer">Versão 11 · carregando…</p>
+  <p class="note" style="font-size:12px;margin-top:12px" id="lVer">Versão 12 · carregando…</p>
 </form></div>
 <header class="top"><div class="wrap">
   <div class="hd"><div><h1>Meus relógios</h1><p id="sub">Carregando seus dados…</p></div>
@@ -150,6 +152,7 @@ window.addEventListener('unhandledrejection',function(e){if(/ethereum|extension/
       <button class="tab" role="tab" data-t="despesas" aria-selected="false">Despesas</button>
       <button class="tab" role="tab" data-t="calc" aria-selected="false">Calcular</button>
       <button class="tab" role="tab" data-t="taxas" aria-selected="false">Taxas</button>
+      <button class="tab" role="tab" data-t="fotos" aria-selected="false">Fotos IA</button>
     </div>
     <input class="search" id="q" type="search" placeholder="Buscar modelo…" aria-label="Buscar modelo">
   </div>
@@ -292,6 +295,7 @@ function render(){
   else if(tab==='vendidos')rVend(vend.filter(f).sort((a,b)=>String(b.venda.data).localeCompare(String(a.venda.data))));
   else if(tab==='despesas')rDesp();
   else if(tab==='calc')rCalc();
+  else if(tab==='fotos')rFotos();
   else rTaxas();
 }
 let urls={};
@@ -359,6 +363,35 @@ function calcC(){
   <p class="note">Margem = lucro ÷ custo total (preço pago + gastos). As taxas vêm da aba Taxas.</p>`;
 }
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k&&e.target.closest('#fCalc')){cst[k]=e.target.value;calcC()}});
+const MAXL=7;let lote=[];
+function rFotos(){
+  const est=items.filter(i=>!i.venda);
+  const card=(x,k)=>`<article class="card"><div class="iacmp"><figure><img src="${x.ourl}" alt="Original ${k+1}"><figcaption>Original</figcaption></figure><figure>${x.nurl?`<img src="${x.nurl}" alt="Melhorada ${k+1}">`:`<div class="ph" style="border-radius:10px">${x.st==='erro'?'Falhou':x.st==='proc'?'Melhorando…':'Na fila'}</div>`}<figcaption>Com IA</figcaption></figure></div>
+   ${x.st==='erro'?`<p class="st neg">${esc(x.msg)}</p>`:''}
+   ${x.nurl?`<div class="acts"><button class="btn dark" data-lsave="${k}">Salvar no aparelho</button></div>
+   ${est.length?`<div class="exrow" style="grid-template-columns:minmax(0,1fr) auto"><select data-lsel="${k}" aria-label="Relógio">${est.map(i=>`<option value="${esc(i.id)}">${esc(i.modelo)}</option>`).join('')}</select><button class="btn ghost" data-luse="${k}" style="padding:0 10px">Usar como foto</button></div>`:''}`:''}</article>`;
+  const pend=lote.filter(x=>x.st==='fila'||x.st==='erro').length,feitas=lote.filter(x=>x.nurl).length,proc=lote.some(x=>x.st==='proc');
+  $('#view').innerHTML=`<div class="fee"><h3>Melhorar várias fotos de uma vez</h3><p class="note">Escolha até ${MAXL} fotos. Cada foto custa cerca de US$ 0,10 no Photoroom. O relógio não é alterado: só o fundo, a luz e a sombra.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><label class="btn ghost" style="display:inline-flex;align-items:center">Escolher fotos<input type="file" id="lFiles" accept="image/*" multiple hidden></label>
+  ${pend?`<button class="btn dark" id="lGo" ${proc?'disabled':''}>${proc?'Melhorando…':`Melhorar ${pend} foto${pend>1?'s':''} (≈ US$ ${(pend*0.1).toFixed(2).replace('.',',')})`}</button>`:''}
+  ${feitas>1?`<button class="btn ghost" id="lAll">Salvar todas (${feitas})</button>`:''}
+  ${lote.length&&!proc?`<button class="btn ghost" id="lClear">Limpar</button>`:''}</div></div>
+  ${lote.length?`<div class="lote">${lote.map(card).join('')}</div>`:''}`;
+}
+async function loteGo(){
+  for(const x of lote){if(x.st!=='fila'&&x.st!=='erro')continue;x.st='proc';rFotos();
+    try{x.blob=await melhorarBlob(x.file);x.nurl=URL.createObjectURL(x.blob);x.st='ok'}catch(err){x.st='erro';x.msg='Não deu certo: '+(err.message||err)}
+    if(tab==='fotos')rFotos()}
+  toast('Fotos prontas.');
+}
+async function salvarArquivos(list){
+  const files=list.map((x,k)=>new File([x.blob],`relogio-ia-${hoje()}-${k+1}.jpg`,{type:'image/jpeg'}));
+  if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files});return}catch(e){if(e.name==='AbortError')return}}
+  for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();await new Promise(r=>setTimeout(r,400))}
+}
+document.addEventListener('change',e=>{if(e.target.id!=='lFiles')return;const fs=[...e.target.files].filter(f=>/^image\//.test(f.type));
+  const livre=MAXL-lote.filter(x=>x.st!=='ok').length;if(fs.length>livre)toast(`Máximo de ${MAXL} fotos por vez. Peguei as ${Math.max(0,livre)} primeiras.`);
+  lote=lote.concat(fs.slice(0,Math.max(0,livre)).map(f=>({file:f,ourl:URL.createObjectURL(f),st:'fila'})));e.target.value='';rFotos()});
 function rTaxas(){
   const F=(k,l,s)=>`<label for="c_${k}">${l}</label><input id="c_${k}" data-c="${k}" inputmode="decimal" value="${fmtIn(cfg[k])}">${s?`<p class="note">${s}</p>`:''}`;
   $('#view').innerHTML=`<div class="warn">Confira as taxas antes de confiar 100% no lucro. As plataformas mudam valores sem aviso. Vendas já registradas guardam a taxa da época e não mudam quando você altera aqui.</div>
@@ -409,12 +442,7 @@ function openW(id){
 $('#wFoto').addEventListener('change',e=>{fotoFile=e.target.files[0]||null;iaReset();if(fotoFile){const p=$('#wPrev');p.src=URL.createObjectURL(fotoFile);p.hidden=false;$('#iaBox').hidden=false}});
 let iaBlob=null;
 function iaReset(){iaBlob=null;$('#iaCmp').hidden=true;$('#iaPick').hidden=true;$('#iaMsg').textContent='Fundo branco, sombra e luz de estúdio. O relógio não é alterado.';$('#iaBtn').disabled=false;$('#iaBtn').textContent='Melhorar foto com IA'}
-$('#iaBtn').addEventListener('click',async()=>{
-  const old=items.find(i=>i.id===editId);let src=fotoFile;
-  $('#iaBtn').disabled=true;$('#iaBtn').textContent='Melhorando… (até 20 s)';$('#iaMsg').textContent='Enviando a foto para a IA.';
-  try{
-    if(!src&&old&&furl(old)){const r=await fetch(furl(old));if(!r.ok)throw new Error('não consegui abrir a foto atual');src=await r.blob()}
-    if(!src)throw new Error('escolha uma foto primeiro');
+async function melhorarBlob(src){
     const b=await shrink(src,2000),fd=new FormData();fd.append('imageFile',b||src,'foto.jpg');
     const tok=(await sb.auth.getSession()).data.session?.access_token;
     let resp;try{resp=await fetch(C.SUPABASE_URL+'/functions/v1/melhorar-foto',{method:'POST',headers:{Authorization:'Bearer '+tok,apikey:C.SUPABASE_KEY},body:fd})}catch(e){throw new Error('A IA ainda não foi instalada no Supabase ou está fora do ar.')}
@@ -422,6 +450,15 @@ $('#iaBtn').addEventListener('click',async()=>{
       if(resp.status===404)m='A IA ainda não foi instalada no Supabase.';throw new Error(m)}
     const data=await resp.blob();
     if(!data||typeof data.size!=='number'||!data.size||!/^image\//.test(data.type||'image/'))throw new Error('a IA não devolveu imagem');
+    return data;
+}
+$('#iaBtn').addEventListener('click',async()=>{
+  const old=items.find(i=>i.id===editId);let src=fotoFile;
+  $('#iaBtn').disabled=true;$('#iaBtn').textContent='Melhorando… (até 20 s)';$('#iaMsg').textContent='Enviando a foto para a IA.';
+  try{
+    if(!src&&old&&furl(old)){const r=await fetch(furl(old));if(!r.ok)throw new Error('não consegui abrir a foto atual');src=await r.blob()}
+    if(!src)throw new Error('escolha uma foto primeiro');
+    const data=await melhorarBlob(src);
     iaBlob=data;$('#iaOrig').src=URL.createObjectURL(src);$('#iaNova').src=URL.createObjectURL(data);
     $('#iaCmp').hidden=false;$('#iaPick').hidden=false;document.querySelector('[name=iaUse][value=ia]').checked=true;
     $('#iaMsg').textContent='Compare as duas e escolha qual salvar. A original fica guardada.';$('#iaBtn').textContent='Gerar de novo';
@@ -498,6 +535,14 @@ document.addEventListener('click',e=>{
   else if(b.dataset.unsell){const it=items.find(i=>i.id===b.dataset.unsell);confirmBox('Desfazer venda?',`“${it.modelo}” volta para o estoque e a venda some dos números.`,'Desfazer venda',async()=>{const c={...it};delete c.venda;await saveItem(c);toast('Venda desfeita.',async()=>saveItem(it))})}
   else if(b.id==='cRes'){cfg={...cfg,...DEF};rTaxas()}
   else if(b.id==='wAddEx')addEx('Revisão','');
+  else if(b.id==='lGo')loteGo();
+  else if(b.id==='lClear'){lote=[];rFotos()}
+  else if(b.id==='lAll')salvarArquivos(lote.filter(x=>x.blob));
+  else if(b.dataset.lsave)salvarArquivos([lote[+b.dataset.lsave]]);
+  else if(b.dataset.luse){const x=lote[+b.dataset.luse],id=document.querySelector(`[data-lsel="${b.dataset.luse}"]`).value,it=items.find(i=>i.id===id);if(!x||!it)return;
+    confirmBox('Trocar a foto?',`A foto de “${it.modelo}” passa a ser esta versão melhorada. A foto atual fica guardada como original.`,'Trocar foto',async()=>{
+      const path=`${user.id}/${it.id}-${Date.now()}-ia.jpg`;chk(await sb.storage.from('fotos').upload(path,x.blob,{contentType:'image/jpeg'}));
+      const n={...it,fotoPath:path};if(fpath(it))n.fotoOrigPath=fpath(it);delete n.fotoUrl;delete n.fotoData;delete n.fotoId;await assinar([path]);await saveItem(n);tab='fotos';rFotos();toast('Foto do relógio atualizada.')})}
   else if(b.classList.contains('exDel'))b.closest('.exrow').remove();
   else if(b.dataset.ddel){const d=despesas().find(x=>x.id===b.dataset.ddel);if(d)confirmBox('Excluir despesa?',`${d.cat}: ${brl(d.valor)} em ${dataBR(d.data)}.`,'Excluir',async()=>{const ant=cfg;cfg={...cfg,despesas:despesas().filter(x=>x.id!==d.id)};try{await saveCfg();render();toast('Despesa excluída.')}catch(err){cfg=ant;throw err}})}
   else if(b.id==='bExp2'){tab='taxas';render();$('#bExp').click()}
@@ -551,7 +596,7 @@ async function entrou(sess){
   if(user)await carregar();else{items=[];render()}
 }
 /* ---------- atualização automática ---------- */
-const APP_V=11;
+const APP_V=12;
 async function checaVersao(){
   try{
     if(document.querySelector('dialog[open]'))return;
@@ -563,7 +608,7 @@ async function checaVersao(){
 }
 checaVersao();setInterval(checaVersao,5*60*1000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checaVersao()});
-const C=window.CONFIG||{};$('#lVer').textContent='Versão 11 · '+(window.supabase?'Supabase OK':'Supabase NÃO carregou')+' · '+(C.SUPABASE_URL?'config OK':'config NÃO carregou');
+const C=window.CONFIG||{};$('#lVer').textContent='Versão 12 · '+(window.supabase?'Supabase OK':'Supabase NÃO carregou')+' · '+(C.SUPABASE_URL?'config OK':'config NÃO carregou');
 if(!window.supabase||!C.SUPABASE_URL||!C.SUPABASE_KEY||C.SUPABASE_URL.includes('COLE')){
   $('#lMsg').textContent='Site ainda não configurado: preencha o arquivo config.js com a URL e a chave do Supabase.';$('#lBtn').disabled=true;
 }else{
