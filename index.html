@@ -121,13 +121,15 @@ window.addEventListener('error',function(e){var f=e.filename||'',m=String(e.mess
 if(/ethereum|extension|metamask|solana|tronweb/i.test(m+f))return;if(f&&f.indexOf(location.origin)!==0&&f.indexOf('cdn.jsdelivr.net')<0)return;window.__diag('Erro: '+(e.message||(e.target&&e.target.src?'não carregou '+e.target.src:'desconhecido')))},true);
 window.addEventListener('unhandledrejection',function(e){if(/ethereum|extension/i.test(String(e.reason&&e.reason.stack||e.reason)))return;window.__diag('Erro: '+(e.reason&&e.reason.message||e.reason))});</script>
 <script src="config.js?v=12"></script>
+<script src="demo.js?v=13"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <div id="login"><form id="fL" onsubmit="return false">
   <h2>Meus relógios</h2><p class="note" id="lMsg">Entre com o e-mail e a senha que você criou no Supabase.</p>
   <label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="username" required>
   <label for="lSenha">Senha</label><input id="lSenha" type="password" autocomplete="current-password" required>
   <button class="btn dark" id="lBtn">Entrar</button>
-  <p class="note" style="font-size:12px;margin-top:12px" id="lVer">Versão 12 · carregando…</p>
+  <button type="button" class="btn" id="lDemo" style="margin-top:8px;background:transparent;color:var(--ink);border:1px solid var(--line)">Ver demonstração (sem login)</button>
+  <p class="note" style="font-size:12px;margin-top:12px" id="lVer">Versão 13 · carregando…</p>
 </form></div>
 <header class="top"><div class="wrap">
   <div class="hd"><div><h1>Meus relógios</h1><p id="sub">Carregando seus dados…</p></div>
@@ -279,7 +281,7 @@ function render(){
   $('#kLuc').textContent=brl(luc);$('#kLucBox').classList.toggle('neg',luc<0);
   $('#kLucS').textContent=desp?`Vendas ${brl(lucV)} − despesas ${brl(desp)}`:vend.length?`Margem ${pct(custoV?lucV/custoV*100:0)} sobre o custo dos vendidos`:'Aparece quando você registrar a 1ª venda';
   $('#kLucBox').querySelector('b').textContent=desp?'Lucro líquido':'Lucro';
-  $('#sub').textContent=user?'Dados salvos na nuvem · '+user.email:'';
+  $('#sub').textContent=user?(sb&&sb.demo?'Demonstração com dados fictícios · nada é salvo':'Dados salvos na nuvem · '+user.email):'';
   const last=[...vend].sort((a,b)=>String(b.venda.data).localeCompare(String(a.venda.data))).slice(0,10);
   const mx=Math.max(1,...last.map(i=>Math.abs(lucroDe(i))));
   $('#bars').innerHTML=last.length?last.map(i=>`<div class="bar"><span>${esc(i.modelo)}</span><div class="track"><i class="${lucroDe(i)<0?'n':''}" style="width:${Math.abs(lucroDe(i))/mx*100}%"></i></div><span class="num">${brl(lucroDe(i))}</span></div>`).join(''):'<p class="empty-dark">Nenhuma venda ainda.</p>';
@@ -300,7 +302,7 @@ function render(){
 }
 let urls={};
 const fpath=i=>i.fotoPath||(i.fotoUrl&&String(i.fotoUrl).split('/object/public/fotos/')[1])||'';
-const furl=i=>{const u=urls[fpath(i)];return u&&String(u).startsWith('https://')?u:''};
+const furl=i=>{const u=urls[fpath(i)];return u&&/^(https|blob):/.test(String(u))?u:''};
 const foto=i=>furl(i)?`<img src="${esc(furl(i))}" alt="${esc(i.modelo)}" loading="lazy">`:i.fotoData&&String(i.fotoData).startsWith('data:image/')?`<img src="${esc(i.fotoData)}" alt="${esc(i.modelo)}">`:'Sem foto';
 function minLinha(i){const m=+cfg.margem||0,c=custoTot(i);if(!(c>0))return'';const g=(k)=>brl(minPreco(OPC[k],c,0,m)).replace(',00','');
   return`<div class="minp">Venda mínima p/ ${pct(m)} de margem:<br>ML <b>${g(0)}</b> · OLX <b>${g(2)}</b> · Clock Hub <b>${g(5)}</b></div>`}
@@ -443,6 +445,7 @@ $('#wFoto').addEventListener('change',e=>{fotoFile=e.target.files[0]||null;iaRes
 let iaBlob=null;
 function iaReset(){iaBlob=null;$('#iaCmp').hidden=true;$('#iaPick').hidden=true;$('#iaMsg').textContent='Fundo branco, sombra e luz de estúdio. O relógio não é alterado.';$('#iaBtn').disabled=false;$('#iaBtn').textContent='Melhorar foto com IA'}
 async function melhorarBlob(src){
+    if(sb&&sb.demo)throw new Error('na demonstração a melhoria de fotos com IA fica desligada, porque usa créditos pagos.');
     const b=await shrink(src,2000),fd=new FormData();fd.append('imageFile',b||src,'foto.jpg');
     const tok=(await sb.auth.getSession()).data.session?.access_token;
     let resp;try{resp=await fetch(C.SUPABASE_URL+'/functions/v1/melhorar-foto',{method:'POST',headers:{Authorization:'Bearer '+tok,apikey:C.SUPABASE_KEY},body:fd})}catch(e){throw new Error('A IA ainda não foi instalada no Supabase ou está fora do ar.')}
@@ -596,7 +599,7 @@ async function entrou(sess){
   if(user)await carregar();else{items=[];render()}
 }
 /* ---------- atualização automática ---------- */
-const APP_V=12;
+const APP_V=13;
 async function checaVersao(){
   try{
     if(document.querySelector('dialog[open]'))return;
@@ -608,7 +611,7 @@ async function checaVersao(){
 }
 checaVersao();setInterval(checaVersao,5*60*1000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checaVersao()});
-const C=window.CONFIG||{};$('#lVer').textContent='Versão 12 · '+(window.supabase?'Supabase OK':'Supabase NÃO carregou')+' · '+(C.SUPABASE_URL?'config OK':'config NÃO carregou');
+const C=window.CONFIG||{};$('#lVer').textContent='Versão 13 · '+(window.supabase?'Supabase OK':'Supabase NÃO carregou')+' · '+(C.SUPABASE_URL?'config OK':'config NÃO carregou');
 if(!window.supabase||!C.SUPABASE_URL||!C.SUPABASE_KEY||C.SUPABASE_URL.includes('COLE')){
   $('#lMsg').textContent='Site ainda não configurado: preencha o arquivo config.js com a URL e a chave do Supabase.';$('#lBtn').disabled=true;
 }else{
@@ -626,6 +629,11 @@ if(!window.supabase||!C.SUPABASE_URL||!C.SUPABASE_KEY||C.SUPABASE_URL.includes('
   });
   $('#sairBtn').addEventListener('click',()=>sb.auth.signOut());
 }
+$('#lDemo').addEventListener('click',async()=>{
+  if(!window.criarDemo){$('#lMsg').textContent='Não consegui abrir a demonstração. Recarregue a página.';return}
+  sb=window.criarDemo();$('#lMsg').textContent='';await entrou({user:window.DEMO_USER});
+  const w=document.createElement('div');w.className='warn';w.textContent='Modo demonstração: dados fictícios. Pode testar à vontade; nada é salvo e, ao sair, tudo volta ao original.';$('#warn').prepend(w);
+});
 }
 </script>
 </body>
