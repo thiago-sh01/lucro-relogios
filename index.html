@@ -2,7 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f3d33">
 <title>Lucro dos Relógios</title>
 <meta name="description" content="Controle de estoque, vendas e lucro na revenda de relógios.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2213%22 fill=%22%230f3d33%22 stroke=%22%23c9a24a%22 stroke-width=%223%22/%3E%3Cpath d=%22M16 9v7l5 3%22 stroke=%22%23fff%22 stroke-width=%222.5%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
@@ -17,10 +18,11 @@
 :root{color-scheme:light dark;--bg:light-dark(#f3f3f0,#0e1412);--panel:light-dark(#fff,#18201d);--ink:light-dark(#141a18,#eef1ee);--mute:light-dark(#5c6662,#9aa7a1);--line:light-dark(#dfe2dd,#2a3430);--green:#0f3d33;--green2:light-dark(#165446,#5fc3a3);--brass:#c9a24a;--loss:light-dark(#c63b2a,#ff7a66);--gain:light-dark(#137a54,#5fd3a0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+html{overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:hidden;width:100%;max-width:100vw}
 h1,h2,h3,.num{font-family:Archivo,Inter,sans-serif}
 .num,td.r{font-variant-numeric:tabular-nums;white-space:nowrap}
-.top{background:var(--green);color:#f2efe6;padding:clamp(20px,3.5vw,44px) max(5vw,16px) 28px}
+.top{background:var(--green);color:#f2efe6;padding:calc(clamp(20px,3.5vw,44px) + env(safe-area-inset-top)) max(5vw,16px,env(safe-area-inset-right)) 28px max(5vw,16px,env(safe-area-inset-left))}
 .wrap{max-width:1240px;margin:0 auto}
 .hd{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 h1{font-size:clamp(28px,4vw,42px);line-height:1.05;margin:0;font-weight:800}
@@ -45,10 +47,10 @@ h1{font-size:clamp(28px,4vw,42px);line-height:1.05;margin:0;font-weight:800}
 .btn.dark{background:var(--green2);color:light-dark(#fff,#0b1512)}
 .btn.danger{background:transparent;color:var(--loss);border:1px solid var(--loss)}
 .btn:focus-visible,input:focus-visible,select:focus-visible,.tab:focus-visible,.opt:focus-within{outline:3px solid var(--brass);outline-offset:2px}
-.main{padding:20px max(5vw,16px) 80px}
+.main{padding:20px max(5vw,16px,env(safe-area-inset-right)) calc(80px + env(safe-area-inset-bottom)) max(5vw,16px,env(safe-area-inset-left))}
 .bar2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px}
-.tabs{display:flex;gap:4px;overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px}
-.tab{font:600 15px Inter;border:0;background:none;color:var(--mute);padding:0 16px;min-height:40px;border-radius:9px;cursor:pointer}
+.tabs{display:flex;gap:4px;overflow-x:auto;max-width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tab{font:600 15px Inter;white-space:nowrap;border:0;background:none;color:var(--mute);padding:0 16px;min-height:40px;border-radius:9px;cursor:pointer}
 .tab[aria-selected=true]{background:var(--green);color:#fff}
 .search{flex:1 1 220px;max-width:340px}
 input,select{font:16px Inter;width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
@@ -108,7 +110,8 @@ dialog::backdrop{background:#0008}
 @media(max-width:760px){.bars{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.kpis{grid-template-columns:minmax(0,1fr)}.kpi{padding:14px 16px}.bar2{flex-direction:column;align-items:stretch}.search{max-width:none;flex:none}
 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cb{padding:10px 10px 12px;gap:4px}.cb h3{font-size:15px}.cb .row{font-size:13px}
-.chips .chip{font-size:11px;padding:1px 6px}.acts{flex-wrap:wrap;gap:6px;padding-top:6px}.acts .btn{min-height:38px;font-size:14px}.acts .btn.dark{flex:1 1 100%}.tabs{justify-content:stretch}.tab{font-size:14px;flex:1;padding:0 6px}
+.chips .chip{font-size:11px;padding:1px 6px}.acts{flex-wrap:wrap;gap:6px;padding-top:6px}.acts .btn{min-height:38px;font-size:14px}.acts .btn.dark{flex:1 1 100%}.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;overflow:visible}.tab{font-size:14px;width:100%;padding:0 4px;text-overflow:ellipsis;overflow:hidden}
+.top,.main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}.kpis{margin-top:18px}.hdb{width:100%}.hdb #addBtn{flex:1}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.5em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.track i{transition:width .5s ease}}
 </style>
@@ -120,8 +123,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 window.addEventListener('error',function(e){var f=e.filename||'',m=String(e.message||'');
 if(/ethereum|extension|metamask|solana|tronweb/i.test(m+f))return;if(f&&f.indexOf(location.origin)!==0&&f.indexOf('cdn.jsdelivr.net')<0)return;window.__diag('Erro: '+(e.message||(e.target&&e.target.src?'não carregou '+e.target.src:'desconhecido')))},true);
 window.addEventListener('unhandledrejection',function(e){if(/ethereum|extension/i.test(String(e.reason&&e.reason.stack||e.reason)))return;window.__diag('Erro: '+(e.reason&&e.reason.message||e.reason))});</script>
-<script src="config.js?v=12"></script>
-<script src="demo.js?v=13"></script>
+<script src="config.js?v=14"></script>
+<script src="demo.js?v=14"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <div id="login"><form id="fL" onsubmit="return false">
   <h2>Meus relógios</h2><p class="note" id="lMsg">Entre com o e-mail e a senha que você criou no Supabase.</p>
@@ -129,7 +132,7 @@ window.addEventListener('unhandledrejection',function(e){if(/ethereum|extension/
   <label for="lSenha">Senha</label><input id="lSenha" type="password" autocomplete="current-password" required>
   <button class="btn dark" id="lBtn">Entrar</button>
   <button type="button" class="btn" id="lDemo" style="margin-top:8px;background:transparent;color:var(--ink);border:1px solid var(--line)">Ver demonstração (sem login)</button>
-  <p class="note" style="font-size:12px;margin-top:12px" id="lVer">Versão 13 · carregando…</p>
+  <p class="note" style="font-size:12px;margin-top:12px" id="lVer">Versão 14 · carregando…</p>
 </form></div>
 <header class="top"><div class="wrap">
   <div class="hd"><div><h1>Meus relógios</h1><p id="sub">Carregando seus dados…</p></div>
@@ -599,7 +602,7 @@ async function entrou(sess){
   if(user)await carregar();else{items=[];render()}
 }
 /* ---------- atualização automática ---------- */
-const APP_V=13;
+const APP_V=14;
 async function checaVersao(){
   try{
     if(document.querySelector('dialog[open]'))return;
@@ -611,7 +614,7 @@ async function checaVersao(){
 }
 checaVersao();setInterval(checaVersao,5*60*1000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checaVersao()});
-const C=window.CONFIG||{};$('#lVer').textContent='Versão 13 · '+(window.supabase?'Supabase OK':'Supabase NÃO carregou')+' · '+(C.SUPABASE_URL?'config OK':'config NÃO carregou');
+const C=window.CONFIG||{};$('#lVer').textContent='Versão 14 · '+(window.supabase?'Supabase OK':'Supabase NÃO carregou')+' · '+(C.SUPABASE_URL?'config OK':'config NÃO carregou');
 if(!window.supabase||!C.SUPABASE_URL||!C.SUPABASE_KEY||C.SUPABASE_URL.includes('COLE')){
   $('#lMsg').textContent='Site ainda não configurado: preencha o arquivo config.js com a URL e a chave do Supabase.';$('#lBtn').disabled=true;
 }else{
